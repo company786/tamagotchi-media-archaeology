@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamagotchi 拓麻歌子 — 媒介考古影像复刻</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1a2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Courier New',monospace;color:#fff;padding:40px 20px;gap:32px}
+h1{font-size:clamp(24px,5vw,48px);letter-spacing:8px;color:#ff6b9d;text-shadow:0 0 30px rgba(255,107,157,.3);text-align:center}
+.subtitle{font-size:clamp(12px,2vw,16px);color:rgba(255,255,255,.4);letter-spacing:3px;margin-top:-16px;text-align:center}
+.cards{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;max-width:800px}
+.card{width:340px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;text-decoration:none;color:#fff;transition:all .3s;cursor:pointer}
+.card:hover{background:rgba(255,107,157,.08);border-color:rgba(255,107,157,.3);transform:translateY(-4px);box-shadow:0 12px 40px rgba(255,107,157,.15)}
+.card-icon{font-size:36px;margin-bottom:12px}
+.card-title{font-size:18px;font-weight:bold;margin-bottom:8px;color:#ff6b9d}
+.card-desc{font-size:13px;color:rgba(255,255,255,.5);line-height:1.7}
+.card-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;background:rgba(255,107,157,.15);color:#ff6b9d;margin-top:12px}
+.footer{font-size:11px;color:rgba(255,255,255,.2);text-align:center;margin-top:16px;line-height:1.8}
+</style>
+</head>
+<body>
+<h1>TAMAGOTCHI</h1>
+<p class="subtitle">拓麻歌子 — 媒介考古影像复刻</p>
+<div class="cards">
+  <a class="card" href="tamagotchi-evolution.html">
+    <div class="card-icon">📽️</div>
+    <div class="card-title">电子宠物演进史</div>
+    <div class="card-desc">从1996年诞生到2023年元宇宙，电子宠物（Tamagotchi）作为"消失"媒介的完整历史形态与演进历程。自动播放动画演示，共10个场景。</div>
+    <span class="card-tag">影像 · 动画演示</span>
+  </a>
+  <a class="card" href="tamagotchi-standalone.html">
+    <div class="card-icon">🥚</div>
+    <div class="card-title">互动复刻模拟器</div>
+    <div class="card-desc">可交互的 Tamagotchi 数字复刻。还原经典 LCD 单色屏、像素精灵动画、三键交互。支持喂食、游戏、清洁等操作，体验90年代电子宠物的完整生命周期。</div>
+    <span class="card-tag">互动 · 可操控</span>
+  </a>
+</div>
+<div class="footer">
+  媒介考古学 · 实践作业<br>
+  参考文献：Turkle, S. (1995). <em>Life on the Screen</em>. Simon &amp; Schuster.
+</div>
+</body>
+</html>

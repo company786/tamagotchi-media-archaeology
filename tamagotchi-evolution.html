@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子宠物演进史 — 媒介考古影像档案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+@font-face{font-family:'Pixel';src:local('Courier New')}
+body{background:#000;color:#fff;font-family:'Courier New',monospace;overflow:hidden;width:100vw;height:100vh}
+
+/* ===== 播放器容器 ===== */
+.player{width:100vw;height:100vh;position:relative;overflow:hidden}
+
+/* ===== 场景通用 ===== */
+.scene{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(1.05);transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none;padding:40px}
+.scene.active{opacity:1;transform:scale(1);pointer-events:auto}
+
+/* ===== 进度条 ===== */
+.progress-bar{position:fixed;top:0;left:0;width:100%;height:4px;z-index:100;background:rgba(255,255,255,.1)}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ff6b9d,#ff4081);transition:width .3s;width:0}
+
+/* ===== 控制栏 ===== */
+.controls{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.6);padding:8px 16px;border-radius:30px;backdrop-filter:blur(10px)}
+.ctrl-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ctrl-btn:hover{background:rgba(255,255,255,.15);border-color:#fff}
+.ctrl-btn.active{background:#ff6b9d;border-color:#ff6b9d}
+.scene-indicator{color:rgba(255,255,255,.5);font-size:12px;min-width:60px;text-align:center}
+
+/* ===== 场景0: 片头 ===== */
+.s-intro{background:radial-gradient(ellipse at center,#1a1a2e 0%,#000 100%)}
+.intro-title{font-size:clamp(28px,5vw,56px);letter-spacing:12px;color:#ff6b9d;text-shadow:0 0 40px rgba(255,107,157,.4);animation:glow 3s ease-in-out infinite;text-align:center}
+.intro-sub{font-size:clamp(12px,2vw,18px);color:rgba(255,255,255,.5);margin-top:16px;letter-spacing:4px;text-align:center}
+.intro-line{width:60px;height:1px;background:#ff6b9d;margin:24px auto;animation:expand 2s ease forwards}
+.intro-author{font-size:clamp(10px,1.5vw,14px);color:rgba(255,255,255,.3);margin-top:8px;letter-spacing:2px;text-align:center}
+@keyframes glow{0%,100%{text-shadow:0 0 40px rgba(255,107,157,.4)}50%{text-shadow:0 0 80px rgba(255,107,157,.6),0 0 120px rgba(255,107,157,.2)}}
+@keyframes expand{from{width:0}to{width:60px}}
+
+/* ===== 时代场景通用 ===== */
+.era{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(20px,5vw,60px);flex-wrap:wrap}
+.era-visual{flex:0 0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+.era-info{flex:0 1 400px;max-width:450px}
+.era-year{font-size:clamp(40px,8vw,80px);font-weight:bold;color:rgba(255,255,255,.08);position:absolute;top:-20px;left:-10px;z-index:0;letter-spacing:4px}
+.era-name{font-size:clamp(18px,3vw,28px);font-weight:bold;margin-bottom:8px;position:relative;z-index:1}
+.era-tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;margin-bottom:12px;position:relative;z-index:1}
+.era-desc{font-size:clamp(11px,1.4vw,14px);color:rgba(255,255,255,.65);line-height:1.9;position:relative;z-index:1}
+.era-desc p{margin-bottom:8px}
+.era-highlight{color:#ff6b9d;font-weight:bold}
+
+/* ===== 设备像素画 ===== */
+.device{position:relative;image-rendering:pixelated}
+.device-shell{border-radius:50% 50% 45% 45%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:16px;gap:6px}
+.device-screen{background:#9bbc0f;border-radius:6px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:3px;image-rendering:pixelated}
+.device-screen .scanlines{position:absolute;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);pointer-events:none;z-index:5}
+.device-btns{display:flex;gap:8px;margin-top:4px}
+.device-btn{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.9);border:none}
+.pixel-grid{display:flex;flex-direction:column}
+.pixel-row{display:flex}
+.px{width:6px;height:6px}
+
+/* 设备颜色主题 */
+.shell-pink{background:linear-gradient(145deg,#ff6b9d,#ff4081);box-shadow:0 6px 24px rgba(255,64,129,.3),inset 0 2px 4px rgba(255,255,255,.3)}
+.shell-blue{background:linear-gradient(145deg,#4fc3f7,#0288d1);box-shadow:0 6px 24px rgba(2,136,209,.3),inset 0 2px 4px rgba(255,255,255,.3)}
+.shell-yellow{background:linear-gradient(145deg,#ffee58,#f9a825);box-shadow:0 6px 24px rgba(249,168,37,.3),inset 0 2px 4px rgba(255,255,255,.3)}
+.shell-purple{background:linear-gradient(145deg,#ce93d8,#8e24aa);box-shadow:0 6px 24px rgba(142,36,170,.3),inset 0 2px 4px rgba(255,255,255,.3)}
+.shell-white{background:linear-gradient(145deg,#f5f5f5,#bdbdbd);box-shadow:0 6px 24px rgba(0,0,0,.15),inset 0 2px 4px rgba(255,255,255,.5)}
+.shell-mint{background:linear-gradient(145deg,#80cbc4,#00897b);box-shadow:0 6px 24px rgba(0,137,123,.3),inset 0 2px 4px rgba(255,255,255,.3)}
+
+/* 设备尺寸 */
+.size-classic .device-shell{width:100px;height:130px}
+.size-classic .device-screen{width:70px;height:60px}
+.size-mini .device-shell{width:80px;height:100px}
+.size-mini .device-screen{width:56px;height:48px}
+.size-modern .device-shell{width:110px;height:140px;border-radius:30px}
+.size-modern .device-screen{width:80px;height:70px;border-radius:8px}
+.size-phone{width:70px;height:120px;background:#1a1a1a;border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.size-phone .phone-screen{width:100%;height:100%;background:#9bbc0f;border-radius:8px;display:flex;flex-direction:column;padding:3px;overflow:hidden;position:relative}
+
+/* 设备动画 */
+.device-float{animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* ===== 场景1: 1996 诞生 ===== */
+.s-1996{background:radial-gradient(ellipse at 30% 50%,#2d1b4e 0%,#0d0d1a 100%)}
+.s-1996 .era-name{color:#ff6b9d}
+.s-1996 .era-tag{background:rgba(255,107,157,.15);color:#ff6b9d;border:1px solid rgba(255,107,157,.3)}
+
+/* ===== 场景2: 1997 全球爆发 ===== */
+.s-1997{background:radial-gradient(ellipse at 70% 40%,#1b3a4e 0%,#0d0d1a 100%)}
+.s-1997 .era-name{color:#4fc3f7}
+.s-1997 .era-tag{background:rgba(79,195,247,.15);color:#4fc3f7;border:1px solid rgba(79,195,247,.3)}
+.globe-dots{position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid rgba(79,195,247,.15);animation:spin 20s linear infinite}
+.globe-dots::before{content:'';position:absolute;top:30%;left:20%;width:8px;height:8px;background:#4fc3f7;border-radius:50%;box-shadow:40px -10px 0 #4fc3f7,80px 20px 0 #4fc3f7,20px 40px 0 #4fc3f7,60px 50px 0 #4fc3f7,100px 10px 0 #4fc3f7}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* ===== 场景3: 1998 衰退 ===== */
+.s-1998{background:radial-gradient(ellipse at 50% 60%,#2e1a1a 0%,#0d0d0d 100%)}
+.s-1998 .era-name{color:#ef5350}
+.s-1998 .era-tag{background:rgba(239,83,80,.15);color:#ef5350;border:1px solid rgba(239,83,80,.3)}
+.grave{display:flex;flex-direction:column;align-items:center;gap:6px}
+.grave-stone{width:50px;height:60px;background:#555;border-radius:20px 20px 4px 4px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#999}
+.grave-cross{font-size:24px;color:#666}
+
+/* ===== 场景4: 2004 红外联网 ===== */
+.s-2004{background:radial-gradient(ellipse at 40% 50%,#1a2e1a 0%,#0d0d0d 100%)}
+.s-2004 .era-name{color:#66bb6a}
+.s-2004 .era-tag{background:rgba(102,187,106,.15);color:#66bb6a;border:1px solid rgba(102,187,106,.3)}
+.ir-beam{width:2px;height:40px;background:linear-gradient(to bottom,#f44336,transparent);position:absolute;animation:ir-pulse 1.5s ease-in-out infinite}
+@keyframes ir-pulse{0%,100%{opacity:.3;height:30px}50%{opacity:1;height:50px}}
+
+/* ===== 场景5: 2008 智能手机 ===== */
+.s-2008{background:radial-gradient(ellipse at 60% 40%,#1a1a2e 0%,#0d0d0d 100%)}
+.s-2008 .era-name{color:#ab47bc}
+.s-2008 .era-tag{background:rgba(171,71,188,.15);color:#ab47bc;border:1px solid rgba(171,71,188,.3)}
+
+/* ===== 场景6: 2013 3DS ===== */
+.s-2013{background:radial-gradient(ellipse at 50% 50%,#1a2e2e 0%,#0d0d0d 100%)}
+.s-2013 .era-name{color:#26c6da}
+.s-2013 .era-tag{background:rgba(38,198,218,.15);color:#26c6da;border:1px solid rgba(38,198,218,.3)}
+.ds-device{width:120px;height:80px;background:#222;border-radius:8px;position:relative;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.ds-screen-top{width:100px;height:32px;background:#9bbc0f;border-radius:4px;margin:6px auto 3px;overflow:hidden;position:relative}
+.ds-screen-bot{width:100px;height:28px;background:#8bac00;border-radius:4px;margin:0 auto;overflow:hidden}
+.ds-hinge{width:110px;height:3px;background:#333;margin:0 auto;border-radius:2px}
+
+/* ===== 场景7: 2017 复刻 ===== */
+.s-2017{background:radial-gradient(ellipse at 50% 50%,#2e2a1a 0%,#0d0d0d 100%)}
+.s-2017 .era-name{color:#ffa726}
+.s-2017 .era-tag{background:rgba(255,167,38,.15);color:#ffa726;border:1px solid rgba(255,167,38,.3)}
+.nostalgia-glow{position:absolute;width:200px;height:200px;background:radial-gradient(circle,rgba(255,167,38,.15) 0%,transparent 70%);border-radius:50%;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+
+/* ===== 场景8: 2023 元宇宙 ===== */
+.s-2023{background:radial-gradient(ellipse at 50% 50%,#1a1a3e 0%,#0a0a1a 100%)}
+.s-2023 .era-name{color:#7c4dff}
+.s-2023 .era-tag{background:rgba(124,77,255,.15);color:#7c4dff;border:1px solid rgba(124,77,255,.3)}
+.metaverse-ring{position:absolute;width:160px;height:160px;border:2px solid rgba(124,77,255,.2);border-radius:50%;animation:ring-spin 8s linear infinite}
+.metaverse-ring:nth-child(2){width:120px;height:120px;animation-duration:6s;animation-direction:reverse;border-color:rgba(124,77,255,.3)}
+.metaverse-ring:nth-child(3){width:80px;height:80px;animation-duration:4s;border-color:rgba(124,77,255,.4)}
+@keyframes ring-spin{from{transform:rotate(0) rotateX(60deg)}to{transform:rotate(360deg) rotateX(60deg)}}
+
+/* ===== 场景9: 片尾 ===== */
+.s-end{background:radial-gradient(ellipse at center,#1a1a2e 0%,#000 100%)}
+.end-title{font-size:clamp(20px,4vw,40px);letter-spacing:6px;color:#ff6b9d;text-align:center}
+.end-quote{font-size:clamp(11px,1.5vw,16px);color:rgba(255,255,255,.4);margin-top:20px;text-align:center;max-width:500px;line-height:1.8;font-style:italic}
+.end-refs{font-size:clamp(9px,1.2vw,12px);color:rgba(255,255,255,.25);margin-top:24px;text-align:center;max-width:600px;line-height:1.8}
+
+/* ===== 时间线指示器 ===== */
+.timeline-bar{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:8px}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);cursor:pointer;transition:all .3s}
+.tl-dot.active{background:#ff6b9d;box-shadow:0 0 8px rgba(255,107,157,.5);transform:scale(1.3)}
+.tl-dot:hover{background:rgba(255,255,255,.4)}
+
+/* ===== 像素宠物精灵 ===== */
+.mini-pet{position:absolute;bottom:6px;left:50%;transform:translateX(-50%)}
+
+/* ===== 响应式 ===== */
+@media(max-width:768px){
+  .era{flex-direction:column;text-align:center}
+  .era-info{max-width:90%}
+  .era-year{font-size:40px!important;top:-10px}
+  .timeline-bar{right:8px}
+  .tl-dot{width:6px;height:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="player" id="player">
+  <!-- 进度条 -->
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- 右侧时间线指示器 -->
+  <div class="timeline-bar" id="timelineBar"></div>
+
+  <!-- ===== 场景0: 片头 ===== -->
+  <div class="scene s-intro active" id="scene-0">
+    <div class="intro-title">TAMAGOTCHI</div>
+    <div class="intro-line"></div>
+    <div class="intro-sub">电子宠物的媒介考古学</div>
+    <div class="intro-sub" style="margin-top:8px;font-size:clamp(10px,1.3vw,14px);color:rgba(255,255,255,.35)">一部"消失"媒介的演进史</div>
+    <div class="intro-author">媒介考古学 · 实践作业</div>
+  </div>
+
+  <!-- ===== 场景1: 1996 诞生 ===== -->
+  <div class="scene s-1996" id="scene-1">
+    <div class="era">
+      <div class="era-visual">
+        <div class="device size-classic device-float">
+          <div class="device-shell shell-pink">
+            <div class="device-screen" style="width:70px;height:60px">
+              <div class="scanlines"></div>
+              <div style="display:flex;flex:1;align-items:center;justify-content:center">
+                <div class="pixel-grid" id="pet-egg"></div>
+              </div>
+            </div>
+            <div class="device-btns"><div class="device-btn"></div><div class="device-btn"></div><div class="device-btn"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="era-info">
+        <div class="era-year">1996</div>
+        <div class="era-name">诞生 · たまごっち</div>
+        <div class="era-tag">起源</div>
+        <div class="era-desc">
+          <p><span class="era-highlight" style="color:#ff6b9d">1996年11月23日</span>，日本万代（Bandai）推出了一款蛋形钥匙扣设备——<span class="era-highlight" style="color:#ff6b9d">Tamagotchi（たまごっち）</span>。</p>
+          <p>玩家通过三个按钮照料一个像素小生命：喂食、玩耍、清洁、管教。它拥有LCD单色屏幕、8位蜂鸣音效，以及一套完整的"虚拟生命"算法。</p>
+          <p>这是人类历史上第一个<span class="era-highlight" style="color:#ff6b9d">大规模普及的"数字陪伴"媒介</span>——它让数百万人第一次体验了与虚拟生命的情感连接。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景2: 1997 全球爆发 ===== -->
+  <div class="scene s-1997" id="scene-2">
+    <div class="era">
+      <div class="era-info" style="order:1">
+        <div class="era-year">1997</div>
+        <div class="era-name">全球爆发 · 8000万只</div>
+        <div class="era-tag">现象级媒介</div>
+        <div class="era-desc">
+          <p>Tamagotchi 以惊人速度席卷全球：<span class="era-highlight" style="color:#4fc3f7">美国、欧洲、中国</span>……各地商店断货，黑市溢价数倍。</p>
+          <p>全球累计销量超过<span class="era-highlight" style="color:#4fc3f7">8000万只</span>。学校不得不发布禁令——因为学生上课偷偷照顾宠物。</p>
+          <p>它引发了关于"<span class="era-highlight" style="color:#4fc3f7">数字成瘾</span>"和"<span class="era-highlight" style="color:#4fc3f7">虚拟情感</span>"的第一次公共讨论。Sherry Turkle 在《Life on the Screen》中将其定义为"亲密关系的新形态"。</p>
+          <p>万代随后推出了 <span class="era-highlight" style="color:#4fc3f7">Tamagotchi Angel</span>（天使版）、<span class="era-highlight" style="color:#4fc3f7">Tamagotchi Ocean</span>（海洋版）等衍生型号。</p>
+        </div>
+      </div>
+      <div class="era-visual" style="order:2">
+        <div class="globe-dots"></div>
+        <div style="display:flex;gap:8px;align-items:flex-end">
+          <div class="device size-mini device-float" style="animation-delay:0s">
+            <div class="device-shell shell-pink">
+              <div class="device-screen" style="width:48px;height:40px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-baby1"></div></div></div>
+              <div class="device-btns"><div class="device-btn" style="width:10px;height:10px"></div><div class="device-btn" style="width:10px;height:10px"></div><div class="device-btn" style="width:10px;height:10px"></div></div>
+            </div>
+          </div>
+          <div class="device size-mini device-float" style="animation-delay:0.5s">
+            <div class="device-shell shell-blue">
+              <div class="device-screen" style="width:48px;height:40px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-baby2"></div></div></div>
+              <div class="device-btns"><div class="device-btn" style="width:10px;height:10px"></div><div class="device-btn" style="width:10px;height:10px"></div><div class="device-btn" style="width:10px;height:10px"></div></div>
+            </div>
+          </div>
+          <div class="device size-mini device-float" style="animation-delay:1s">
+            <div class="device-shell shell-yellow">
+              <div class="device-screen" style="width:48px;height:40px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-baby3"></div></div></div>
+              <div class="device-btns"><div class="device-btn" style="width:10px;height:10px"></div><div class="device-btn" style="width:10px;height:10px"></div><div class="device-btn" style="width:10px;height:10px"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景3: 1998 衰退 ===== -->
+  <div class="scene s-1998" id="scene-3">
+    <div class="era">
+      <div class="era-visual">
+        <div class="grave" style="gap:12px">
+          <div style="display:flex;gap:16px">
+            <div class="grave-stone"><div>R.I.P<br>1996<br>🥚</div></div>
+            <div class="grave-stone"><div>R.I.P<br>1997<br>👼</div></div>
+            <div class="grave-stone"><div>R.I.P<br>1997<br>🐟</div></div>
+          </div>
+          <div style="font-size:11px;color:#666;text-align:center;margin-top:4px">"宠物坟墓"——数百万被遗弃的 Tamagotchi</div>
+        </div>
+      </div>
+      <div class="era-info">
+        <div class="era-year">1998</div>
+        <div class="era-name">衰退 · 宠物大灭绝</div>
+        <div class="era-tag" style="color:#ef5350;background:rgba(239,83,80,.15);border-color:rgba(239,83,80,.3)">媒介消退</div>
+        <div class="era-desc">
+          <p>热潮来得快去得也快。<span class="era-highlight" style="color:#ef5350">1998年后，销量急剧下滑</span>。</p>
+          <p>原因多重：新鲜感消退、照顾成本过高（需要持续注意力）、替代品涌现（Pokemon、电子鸡等）。</p>
+          <p>媒体出现了"<span class="era-highlight" style="color:#ef5350">Tamagotchi 葬礼</span>"的报道——孩子们为自己遗忘而死的像素宠物举行仪式。这一现象成为研究"数字死亡"的经典案例。</p>
+          <p>万代一度<span class="era-highlight" style="color:#ef5350">停产</span>Tamagotchi，这个曾席卷全球的媒介形态似乎就此"消失"。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景4: 2004 红外联网 ===== -->
+  <div class="scene s-2004" id="scene-4">
+    <div class="era">
+      <div class="era-visual">
+        <div style="position:relative;display:flex;flex-direction:column;align-items:center">
+          <div style="display:flex;gap:30px;align-items:center">
+            <div class="device size-classic device-float" style="animation-delay:0s">
+              <div class="device-shell shell-white">
+                <div class="device-screen" style="width:70px;height:60px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-child1"></div></div></div>
+                <div class="device-btns"><div class="device-btn"></div><div class="device-btn"></div><div class="device-btn"></div></div>
+              </div>
+            </div>
+            <div class="ir-beam"></div>
+            <div class="device size-classic device-float" style="animation-delay:0.8s">
+              <div class="device-shell shell-mint">
+                <div class="device-screen" style="width:70px;height:60px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-child2"></div></div></div>
+                <div class="device-btns"><div class="device-btn"></div><div class="device-btn"></div><div class="device-btn"></div></div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:rgba(102,187,106,.6);margin-top:8px">← 红外线连接 →</div>
+        </div>
+      </div>
+      <div class="era-info">
+        <div class="era-year">2004</div>
+        <div class="era-name">复兴 · 红外联网</div>
+        <div class="era-tag">技术迭代</div>
+        <div class="era-desc">
+          <p>2004年，万代推出 <span class="era-highlight" style="color:#66bb6a">Tamagotchi Connection</span>，首次加入<span class="era-highlight" style="color:#66bb6a">红外线通信</span>功能。</p>
+          <p>两台设备可以"见面"——宠物之间能互动、送礼、甚至"结婚"繁衍后代。这是电子宠物从"单机"走向"社交"的关键转折。</p>
+          <p>彩屏版本 <span class="era-highlight" style="color:#66bb6a">Tamagotchi Color</span>（2008）进一步引入彩色LCD，告别了经典单色屏时代。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景5: 2008 智能手机 ===== -->
+  <div class="scene s-2008" id="scene-5">
+    <div class="era">
+      <div class="era-info" style="order:1">
+        <div class="era-year">2008</div>
+        <div class="era-name">迁移 · App 时代</div>
+        <div class="era-tag">媒介转型</div>
+        <div class="era-desc">
+          <p><span class="era-highlight" style="color:#ab47bc">iPhone 的崛起</span>改变了一切。万代推出了 iOS/Android 版 Tamagotchi App。</p>
+          <p>电子宠物从<span class="era-highlight" style="color:#ab47bc">专用硬件</span>迁移到<span class="era-highlight" style="color:#ab47bc">通用平台</span>——这一过程完美诠释了媒介理论家 Levinson 的"补救性媒介"概念：新媒介修复旧媒介的局限。</p>
+          <p>同时期出现了大量替代品：Pou、My Talking Tom 等"手机宠物"。电子宠物作为<span class="era-highlight" style="color:#ab47bc">独立媒介形态</span>正在被溶解进更大的智能手机生态中。</p>
+        </div>
+      </div>
+      <div class="era-visual" style="order:2">
+        <div class="size-phone device-float">
+          <div class="phone-screen">
+            <div class="scanlines" style="border-radius:8px"></div>
+            <div style="display:flex;flex:1;align-items:center;justify-content:center">
+              <div class="pixel-grid" id="pet-phone"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景6: 2013 3DS ===== -->
+  <div class="scene s-2013" id="scene-6">
+    <div class="era">
+      <div class="era-visual">
+        <div class="device-float">
+          <div class="ds-device">
+            <div class="ds-screen-top"><div class="scanlines"></div><div style="display:flex;height:100%;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-ds"></div></div></div>
+            <div class="ds-hinge"></div>
+            <div class="ds-screen-bot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="era-info">
+        <div class="era-year">2013</div>
+        <div class="era-name">跨界 · 游戏平台化</div>
+        <div class="era-tag">跨媒介</div>
+        <div class="era-desc">
+          <p>2013年，<span class="era-highlight" style="color:#26c6da">Tamagotchi Friends</span> 登陆任天堂 3DS 平台。</p>
+          <p>这是电子宠物首次以<span class="era-highlight" style="color:#26c6da">完整游戏作品</span>的形态出现在主流游戏平台上——从"玩具"升级为"游戏"。</p>
+          <p>3DS 的双屏、3D效果、触控交互为电子宠物带来了前所未有的表现力。但这也引发了一个核心问题：<span class="era-highlight" style="color:#26c6da">当宠物不再需要"专用设备"，它还是同一种媒介吗？</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景7: 2017 复刻 ===== -->
+  <div class="scene s-2017" id="scene-7">
+    <div class="era">
+      <div class="era-visual">
+        <div class="nostalgia-glow"></div>
+        <div class="device size-classic device-float" style="position:relative;z-index:2">
+          <div class="device-shell shell-pink">
+            <div class="device-screen" style="width:70px;height:60px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-retro"></div></div></div>
+            <div class="device-btns"><div class="device-btn"></div><div class="device-btn"></div><div class="device-btn"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="era-info">
+        <div class="era-year">2017</div>
+        <div class="era-name">怀旧 · 20周年复刻</div>
+        <div class="era-tag">数字怀旧</div>
+        <div class="era-desc">
+          <p>2017年，万代推出 <span class="era-highlight" style="color:#ffa726">Tamagotchi 20th Anniversary</span> 复刻版，完美还原1996年的蛋形外观。</p>
+          <p>这不仅仅是一款产品——它是<span class="era-highlight" style="color:#ffa726">"数字怀旧"（Digital Nostalgia）</span>消费潮的缩影。90后一代为童年记忆买单。</p>
+          <p>媒介学者 Boym 区分了"修复型怀旧"与"反思型怀旧"。Tamagotchi 复刻属于后者——<span class="era-highlight" style="color:#ffa726">它不是要回到过去，而是在当下重新审视那段"消失"的媒介记忆</span>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景8: 2023 元宇宙 ===== -->
+  <div class="scene s-2023" id="scene-8">
+    <div class="era">
+      <div class="era-info" style="order:1">
+        <div class="era-year">2023</div>
+        <div class="era-name">未来 · Tamagotchi Uni</div>
+        <div class="era-tag">元宇宙</div>
+        <div class="era-desc">
+          <p>2023年，<span class="era-highlight" style="color:#7c4dff">Tamagotchi Uni</span> 发布——加入 Wi-Fi、触摸屏，宠物可以进入"Tamaverse"（塔麻宇宙）。</p>
+          <p>在元宇宙、Web3、AI 陪伴的浪潮下，电子宠物的概念正在被<span class="era-highlight" style="color:#7c4dff">重新定义</span>：Character.AI、Replika 等 AI 伴侣是否就是当代的 Tamagotchi？</p>
+          <p>从1996年的像素蛋到2023年的元宇宙，电子宠物经历了<span class="era-highlight" style="color:#7c4dff">诞生→爆发→消亡→复兴→数字化→虚拟化</span>的完整媒介生命周期。</p>
+          <p style="color:#7c4dff;margin-top:8px">它从未真正"消失"——只是不断变换形态，继续回应人类对"陪伴"的永恒需求。</p>
+        </div>
+      </div>
+      <div class="era-visual" style="order:2">
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;width:180px;height:180px">
+          <div class="metaverse-ring"></div>
+          <div class="metaverse-ring"></div>
+          <div class="metaverse-ring"></div>
+          <div class="device size-modern device-float" style="position:relative;z-index:2">
+            <div class="device-shell shell-purple" style="border-radius:20px">
+              <div class="device-screen" style="width:70px;height:65px;border-radius:8px"><div class="scanlines"></div><div style="display:flex;flex:1;align-items:center;justify-content:center"><div class="pixel-grid" id="pet-future"></div></div></div>
+              <div class="device-btns"><div class="device-btn"></div><div class="device-btn"></div><div class="device-btn"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 场景9: 片尾 ===== -->
+  <div class="scene s-end" id="scene-9">
+    <div class="end-title">媒介永不消失<br>只是改变了形态</div>
+    <div class="end-quote">
+      "我们赋予电子宠物生命，而它赋予我们一种新的方式来思考：什么才是'活着'。"<br>
+      — Sherry Turkle, <em>Life on the Screen</em> (1995)
+    </div>
+    <div class="end-refs">
+      参考文献：<br>
+      Turkle, S. (1995). <em>Life on the Screen</em>. Simon &amp; Schuster.<br>
+      Turkle, S. (2011). <em>Alone Together</em>. Basic Books.<br>
+      Zielinski, S. (2006). <em>Deep Time of the Media</em>. MIT Press.<br>
+      Parikka, J. (2012). <em>What is Media Archaeology?</em> Polity Press.<br>
+      Allison, A. (2006). <em>Millennial Monsters</em>. UC Press.
+    </div>
+  </div>
+</div>
+
+<!-- 控制栏 -->
+<div class="controls">
+  <button class="ctrl-btn" id="btnPrev" title="上一页">◀</button>
+  <button class="ctrl-btn active" id="btnPlay" title="播放/暂停">⏸</button>
+  <button class="ctrl-btn" id="btnNext" title="下一页">▶</button>
+  <span class="scene-indicator" id="sceneNum">1 / 10</span>
+</div>
+
+<script>
+// ===== 精灵数据 =====
+const PX={0:'transparent',1:'#2d3436',2:'#2d3436',3:'#2d3436'};
+const SPR={
+  egg:[[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[0,1,2,1,2,1,0],[0,1,1,3,1,1,0],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0]],
+  baby:[[0,0,1,1,1,0,0],[0,1,2,1,2,1,0],[0,1,1,3,1,1,0],[0,0,1,1,1,0,0],[0,0,1,0,1,0,0]],
+  child:[[0,1,1,1,1,1,0],[1,1,2,1,2,1,1],[1,1,1,3,1,1,1],[0,1,1,1,1,1,0],[0,1,0,1,0,1,0]],
+  teen:[[1,1,1,1,1,1,1],[1,2,1,1,1,2,1],[1,1,1,3,1,1,1],[1,1,1,1,1,1,1],[0,1,1,0,1,1,0]],
+  adult:[[1,1,1,1,1,1,1],[1,2,2,1,2,2,1],[1,1,1,3,1,1,1],[1,1,1,1,1,1,1],[1,0,1,0,1,0,1]],
+};
+
+function drawPet(elId, type) {
+  const el = document.getElementById(elId);
+  if (!el || !SPR[type]) return;
+  el.innerHTML = SPR[type].map(row =>
+    '<div class="pixel-row">' + row.map(c =>
+      `<div class="px" style="width:5px;height:5px;background:${PX[c]||'transparent'};opacity:${c===0?0:1}"></div>`
+    ).join('') + '</div>'
+  ).join('');
+}
+
+// 绘制所有宠物
+function initPets(){
+  drawPet('pet-egg','egg');
+  drawPet('pet-baby1','baby'); drawPet('pet-baby2','baby'); drawPet('pet-baby3','child');
+  drawPet('pet-child1','child'); drawPet('pet-child2','teen');
+  drawPet('pet-phone','adult'); drawPet('pet-ds','teen');
+  drawPet('pet-retro','baby'); drawPet('pet-future','adult');
+}
+
+// ===== 场景控制 =====
+const TOTAL = 10;
+let current = 0;
+let playing = true;
+let timer = null;
+const INTERVAL = 8000; // 每场景8秒
+
+function showScene(idx){
+  document.querySelectorAll('.scene').forEach((s,i)=>{
+    s.classList.toggle('active', i===idx);
+  });
+  current = idx;
+  document.getElementById('sceneNum').textContent = `${idx+1} / ${TOTAL}`;
+  document.getElementById('progressFill').style.width = `${((idx+1)/TOTAL)*100}%`;
+  // 更新右侧时间线
+  document.querySelectorAll('.tl-dot').forEach((d,i)=> d.classList.toggle('active', i===idx));
+}
+
+function next(){ showScene((current+1)%TOTAL); }
+function prev(){ showScene((current-1+TOTAL)%TOTAL); }
+
+function startAutoPlay(){
+  if(timer) clearInterval(timer);
+  timer = setInterval(next, INTERVAL);
+  playing = true;
+  document.getElementById('btnPlay').textContent = '⏸';
+  document.getElementById('btnPlay').classList.add('active');
+}
+
+function stopAutoPlay(){
+  if(timer) clearInterval(timer);
+  timer = null;
+  playing = false;
+  document.getElementById('btnPlay').textContent = '▶';
+  document.getElementById('btnPlay').classList.remove('active');
+}
+
+function togglePlay(){
+  if(playing) stopAutoPlay(); else startAutoPlay();
+}
+
+// 初始化时间线点
+const tlBar = document.getElementById('timelineBar');
+for(let i=0;i<TOTAL;i++){
+  const dot = document.createElement('div');
+  dot.className = 'tl-dot' + (i===0?' active':'');
+  dot.onclick = ()=>{ stopAutoPlay(); showScene(i); };
+  tlBar.appendChild(dot);
+}
+
+// 按钮事件
+document.getElementById('btnPrev').onclick = ()=>{ stopAutoPlay(); prev(); };
+document.getElementById('btnNext').onclick = ()=>{ stopAutoPlay(); next(); };
+document.getElementById('btnPlay').onclick = togglePlay;
+
+// 键盘
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); stopAutoPlay(); next(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); stopAutoPlay(); prev(); }
+  else if(e.key==='p'||e.key==='P') togglePlay();
+});
+
+// 启动
+initPets();
+startAutoPlay();
+</script>
+</body>
+</html>
