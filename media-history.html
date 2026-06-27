@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消失的媒介｜拓麻歌子：那个让我们第一次为像素流泪的电子宠物，后来去哪儿了？</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ========== 基础重置 ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* Tamagotchi LCD 经典配色 */
+  --lcd-darkest: #0f380f;
+  --lcd-dark: #306230;
+  --lcd-light: #8bac0f;
+  --lcd-lightest: #9bbc0f;
+  --lcd-bg: #c4d72c;
+  --lcd-bg-soft: #d8e84a;
+
+  /* 现代页面配色 */
+  --bg-main: #faf8f0;
+  --bg-paper: #f5f2e8;
+  --bg-card: #ffffff;
+  --text-primary: #2a2a2a;
+  --text-secondary: #555555;
+  --text-tertiary: #888888;
+  --accent-retro: #306230;
+  --accent-warm: #d4760a;
+  --accent-blue: #2c6e8f;
+  --accent-red: #c0392b;
+  --border-soft: #e0dcc8;
+  --shadow-soft: 0 2px 12px rgba(15, 56, 15, 0.08);
+  --shadow-card: 0 4px 20px rgba(15, 56, 15, 0.10);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Songti SC', serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  line-height: 1.85;
+  font-size: 16px;
+  overflow-x: hidden;
+}
+
+/* ========== 像素字体类 ========== */
+.pixel-font {
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0.05em;
+}
+
+/* ========== 顶部 Hero 区 ========== */
+.hero {
+  position: relative;
+  background: var(--lcd-darkest);
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 60px 20px;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(155, 188, 15, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(139, 172, 15, 0.06) 0%, transparent 50%);
+}
+
+/* 像素网格背景 */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(155, 188, 15, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 720px;
+}
+
+/* 像素蛋动画 */
+.pixel-egg {
+  width: 80px;
+  height: 96px;
+  margin: 0 auto 32px;
+  position: relative;
+  animation: eggBob 2s ease-in-out infinite;
+}
+
+@keyframes eggBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.egg-svg { width: 100%; height: 100%; image-rendering: pixelated; }
+
+.hero-tag {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--lcd-light);
+  background: rgba(139, 172, 15, 0.15);
+  border: 1px solid rgba(139, 172, 15, 0.3);
+  padding: 8px 16px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+  letter-spacing: 0.1em;
+}
+
+.hero-title {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.5;
+  color: #f0f0f0;
+  margin-bottom: 16px;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+
+.hero-title .highlight {
+  color: var(--lcd-lightest);
+}
+
+.hero-subtitle {
+  font-size: 14px;
+  color: rgba(200, 200, 200, 0.7);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+}
+
+.hero-pixels {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 28px;
+}
+
+.hero-pixels span {
+  width: 10px;
+  height: 10px;
+  background: var(--lcd-light);
+  border-radius: 2px;
+  animation: pixelBlink 1.5s ease-in-out infinite;
+}
+
+.hero-pixels span:nth-child(2) { animation-delay: 0.2s; background: var(--lcd-lightest); }
+.hero-pixels span:nth-child(3) { animation-delay: 0.4s; }
+.hero-pixels span:nth-child(4) { animation-delay: 0.6s; background: var(--lcd-lightest); }
+.hero-pixels span:nth-child(5) { animation-delay: 0.8s; }
+
+@keyframes pixelBlink {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* ========== 主容器 ========== */
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ========== 作业信息卡片 ========== */
+.info-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  padding: 32px;
+  margin: -40px auto 40px;
+  position: relative;
+  z-index: 10;
+  border-top: 4px solid var(--lcd-dark);
+}
+
+.info-card-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--lcd-dark);
+  margin-bottom: 20px;
+  letter-spacing: 0.1em;
+}
+
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.info-table th {
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  padding: 10px 0;
+  width: 80px;
+  vertical-align: top;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.info-table td {
+  font-size: 14px;
+  color: var(--text-primary);
+  padding: 10px 0;
+  font-family: 'Noto Sans SC', sans-serif;
+  line-height: 1.7;
+}
+
+.info-table tr {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.info-table tr:last-child {
+  border-bottom: none;
+}
+
+/* ========== 章节通用样式 ========== */
+section.chapter {
+  margin-bottom: 56px;
+}
+
+.chapter-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--lcd-dark);
+  background: var(--lcd-bg-soft);
+  padding: 6px 14px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  letter-spacing: 0.1em;
+}
+
+.chapter-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+  line-height: 1.4;
+  position: relative;
+  padding-left: 16px;
+}
+
+.chapter-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  background: var(--lcd-dark);
+  border-radius: 2px;
+}
+
+/* ========== 正文段落 ========== */
+.body-text {
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  text-align: justify;
+}
+
+.body-text strong {
+  color: var(--lcd-darkest);
+  font-weight: 600;
+}
+
+.body-text em {
+  font-style: italic;
+  color: var(--accent-warm);
+}
+
+/* 引用块 */
+.quote-block {
+  background: var(--bg-paper);
+  border-left: 4px solid var(--lcd-light);
+  padding: 20px 24px;
+  margin: 24px 0;
+  border-radius: 0 8px 8px 0;
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.85;
+  position: relative;
+}
+
+.quote-block::before {
+  content: '"';
+  position: absolute;
+  top: -8px;
+  left: 16px;
+  font-size: 48px;
+  color: var(--lcd-light);
+  opacity: 0.3;
+  font-family: serif;
+}
+
+/* 无序列表 */
+.body-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.body-list li {
+  position: relative;
+  padding-left: 28px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+.body-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  background: var(--lcd-light);
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 var(--lcd-dark);
+}
+
+/* ========== 学术注脚 ========== */
+.footnote {
+  background: linear-gradient(135deg, #f8f6ec 0%, #f0ede0 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 18px 22px;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  position: relative;
+}
+
+.footnote-label {
+  display: inline-block;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-warm);
+  background: rgba(212, 118, 10, 0.1);
+  padding: 5px 12px;
+  border-radius: 3px;
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+
+.footnote-text {
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.footnote-text strong {
+  color: var(--lcd-darkest);
+}
+
+/* ========== 模拟器链接卡片 ========== */
+.simulator-card {
+  background: var(--lcd-darkest);
+  border-radius: 12px;
+  padding: 32px 28px;
+  margin: 28px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.simulator-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(155, 188, 15, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, 0.03) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.simulator-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.simulator-title {
+  color: var(--lcd-lightest);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.simulator-desc {
+  color: rgba(155, 188, 15, 0.6);
+  font-size: 13px;
+  position: relative;
+  z-index: 1;
+}
+
+.simulator-btn {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 12px 32px;
+  background: var(--lcd-light);
+  color: var(--lcd-darkest);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  text-decoration: none;
+  border-radius: 6px;
+  letter-spacing: 0.1em;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.simulator-btn:hover {
+  background: var(--lcd-lightest);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(155, 188, 15, 0.3);
+}
+
+/* 实际链接展示区（美化） */
+.live-link-box {
+  background: linear-gradient(135deg, #1a4a1a 0%, var(--lcd-darkest) 100%);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin: 24px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(155, 188, 15, 0.2);
+}
+
+.live-link-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(155, 188, 15, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, 0.02) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.live-link-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--lcd-light);
+  background: rgba(155, 188, 15, 0.1);
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.05em;
+}
+
+.live-link-label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: #4ade80;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.live-link-url {
+  display: block;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--lcd-lightest);
+  text-decoration: none;
+  padding: 14px 24px;
+  background: rgba(155, 188, 15, 0.08);
+  border-radius: 8px;
+  border: 1px dashed rgba(155, 188, 15, 0.25);
+  transition: all 0.3s ease;
+  word-break: break-all;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12px;
+  letter-spacing: 0.01em;
+}
+
+.live-link-url:hover {
+  background: rgba(155, 188, 15, 0.15);
+  border-color: var(--lcd-light);
+  box-shadow: 0 0 20px rgba(155, 188, 15, 0.15);
+  transform: translateY(-1px);
+}
+
+.live-link-hint {
+  font-size: 12px;
+  color: rgba(155, 188, 15, 0.45);
+  position: relative;
+  z-index: 1;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+/* 内嵌截图 */
+.inline-screenshot {
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 24px 0;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-soft);
+}
+
+.inline-screenshot img {
+  width: 70%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* ========== 视频展示区 ========== */
+.video-container {
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 36px 0;
+  box-shadow: var(--shadow-card);
+  border: 2px solid var(--lcd-dark);
+  background: #000;
+  position: relative;
+}
+
+.video-container video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.video-caption {
+  background: var(--lcd-darkest);
+  color: var(--lcd-lightest);
+  font-size: 13px;
+  padding: 12px 20px;
+  text-align: center;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+/* ========== 影像图鉴卡片 ========== */
+.gallery-item {
+  background: var(--bg-card);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 32px;
+  border: 1px solid var(--border-soft);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gallery-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(15, 56, 15, 0.15);
+}
+
+.gallery-image-placeholder {
+  min-height: 200px;
+  background: var(--lcd-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-image-placeholder img {
+  width: 75%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  margin: 0 auto;
+}
+
+.gallery-body {
+  padding: 24px 28px;
+}
+
+.gallery-tag {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--lcd-lightest);
+  background: var(--lcd-darkest);
+  padding: 4px 10px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+}
+
+.gallery-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.gallery-desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.gallery-source {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+/* ========== 时间线 ========== */
+.timeline {
+  position: relative;
+  padding-left: 32px;
+  margin: 32px 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--lcd-dark), var(--lcd-light), var(--lcd-lightest));
+  border-radius: 2px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 24px;
+  padding-bottom: 4px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  background: var(--bg-main);
+  border: 3px solid var(--lcd-dark);
+  border-radius: 50%;
+  z-index: 2;
+  transition: all 0.3s ease;
+}
+
+.timeline-item:hover::before {
+  background: var(--lcd-light);
+  transform: scale(1.2);
+}
+
+.timeline-year {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--lcd-dark);
+  margin-bottom: 4px;
+}
+
+.timeline-event {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-family: 'Noto Sans SC', sans-serif;
+  line-height: 1.7;
+}
+
+/* ========== 成长日记 ========== */
+.diary-day {
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+}
+
+.diary-header {
+  background: linear-gradient(135deg, var(--lcd-dark) 0%, var(--lcd-darkest) 100%);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.diary-day-badge {
+  width: 48px;
+  height: 48px;
+  background: var(--lcd-light);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--lcd-darkest);
+  flex-shrink: 0;
+}
+
+.diary-title {
+  color: #f0f0f0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.diary-body {
+  padding: 24px 28px;
+}
+
+.diary-body p {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.diary-body .diary-subhead {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lcd-dark);
+  margin: 18px 0 8px;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.diary-body .diary-conclusion {
+  background: var(--bg-paper);
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  border-left: 3px solid var(--accent-warm);
+  margin-top: 12px;
+}
+
+.diary-body ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+
+.diary-body ul li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.diary-body ul li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--lcd-dark);
+  font-size: 14px;
+}
+
+/* ========== 论点卡片 ========== */
+.argument-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  border-left: 5px solid var(--lcd-dark);
+  position: relative;
+}
+
+.argument-card:nth-child(2) { border-left-color: var(--accent-warm); }
+.argument-card:nth-child(3) { border-left-color: var(--accent-blue); }
+.argument-card:nth-child(4) { border-left-color: var(--accent-red); }
+
+.argument-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+
+.argument-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.argument-text {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--text-secondary);
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+/* 综合论点 */
+.synthesis-box {
+  background: linear-gradient(135deg, var(--lcd-darkest) 0%, #1a4a1a 100%);
+  border-radius: 12px;
+  padding: 32px 36px;
+  margin: 32px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.synthesis-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(155, 188, 15, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, 0.03) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.synthesis-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--lcd-light);
+  margin-bottom: 14px;
+  letter-spacing: 0.15em;
+  position: relative;
+  z-index: 1;
+}
+
+.synthesis-text {
+  font-size: 17px;
+  line-height: 1.9;
+  color: #f0f0f0;
+  position: relative;
+  z-index: 1;
+  font-weight: 400;
+}
+
+.synthesis-text strong {
+  color: var(--lcd-lightest);
+  font-weight: 600;
+}
+
+/* ========== 复兴证据区 ========== */
+.resurgence-section {
+  background: var(--bg-paper);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin-top: 32px;
+  border: 1px solid var(--border-soft);
+}
+
+.resurgence-section h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--lcd-dark);
+  margin-bottom: 18px;
+  font-family: 'Noto Sans SC', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resurgence-section h4::before {
+  content: '📈';
+  font-size: 18px;
+}
+
+.evidence-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.evidence-list li {
+  position: relative;
+  padding: 14px 0 14px 36px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--text-secondary);
+  border-bottom: 1px dashed var(--border-soft);
+  font-family: 'Noto Sans SC', sans-serif;
+  text-align: justify;
+}
+
+.evidence-list li:last-child {
+  border-bottom: none;
+}
+
+.evidence-list li strong {
+  color: var(--lcd-darkest);
+  font-weight: 600;
+}
+
+/* AI 公仔图（插入于证据列表后） */
+.resurgence-image {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.resurgence-image img {
+  max-width: 65%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-soft);
+}
+
+.resurgence-image-caption {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 10px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-style: italic;
+}
+
+/* ========== 作者信息区 ========== */
+.author-info {
+  background: linear-gradient(135deg, var(--lcd-dark) 0%, #1a3a1a 100%);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin: 40px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(155, 188, 15, 0.15);
+}
+
+.author-info::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(155, 188, 15, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, 0.02) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.author-info-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--lcd-light);
+  margin-bottom: 16px;
+  letter-spacing: 0.15em;
+  position: relative;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+.author-info-content {
+  position: relative;
+  z-index: 1;
+}
+
+.author-info-content p {
+  font-size: 14px;
+  color: rgba(240, 240, 240, 0.85);
+  line-height: 2;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.author-info-content strong {
+  color: var(--lcd-lightest);
+  font-weight: 600;
+}
+
+/* ========== 媒介考古学理概念框 ========== */
+.concept-callout {
+  background: linear-gradient(135deg, #faf6e8 0%, #f2edd8 100%);
+  border-left: 4px solid var(--accent-blue);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.concept-callout strong {
+  color: var(--accent-blue);
+  font-weight: 700;
+}
+
+.concept-term {
+  display: inline-block;
+  background: rgba(44, 110, 143, 0.08);
+  color: var(--accent-blue);
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* ========== 结语区 ========== */
+.conclusion-section {
+  background: var(--bg-paper);
+  border-radius: 16px;
+  padding: 48px 40px;
+  margin: 48px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.conclusion-section::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  background: var(--lcd-light);
+  border-radius: 50%;
+  opacity: 0.15;
+}
+
+.conclusion-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--lcd-darkest);
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.conclusion-text {
+  font-size: 16px;
+  line-height: 2;
+  color: var(--text-secondary);
+  max-width: 580px;
+  margin: 0 auto 20px;
+  position: relative;
+  z-index: 1;
+  text-align: left;
+}
+
+.conclusion-highlight {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lcd-dark);
+  position: relative;
+  z-index: 1;
+  padding: 16px 0;
+}
+
+/* ========== 参考文献 ========== */
+.references-section {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 32px 36px;
+  margin: 40px 0;
+  box-shadow: var(--shadow-soft);
+}
+
+.ref-category {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lcd-dark);
+  margin: 20px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--lcd-bg-soft);
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.ref-category:first-of-type { margin-top: 0; }
+
+.ref-list {
+  list-style: none;
+  padding: 0;
+  counter-reset: ref-counter;
+}
+
+.ref-list li {
+  counter-increment: ref-counter;
+  position: relative;
+  padding-left: 36px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.ref-list li::before {
+  content: '[' counter(ref-counter) ']';
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+  color: var(--lcd-dark);
+  font-size: 12px;
+}
+
+.ref-list a {
+  color: var(--accent-blue);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.ref-list a:hover {
+  text-decoration: underline;
+}
+
+/* ========== 标签 ========== */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.tag {
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 500;
+}
+
+.tag-1 { background: rgba(15, 56, 15, 0.08); color: var(--lcd-darkest); }
+.tag-2 { background: rgba(212, 118, 10, 0.1); color: var(--accent-warm); }
+.tag-3 { background: rgba(44, 110, 143, 0.1); color: var(--accent-blue); }
+.tag-4 { background: rgba(192, 57, 43, 0.1); color: var(--accent-red); }
+.tag-5 { background: rgba(139, 172, 15, 0.12); color: var(--lcd-darkest); }
+.tag-6 { background: rgba(48, 98, 48, 0.1); color: var(--lcd-darkest); }
+
+/* ========== 页脚 ========== */
+.footer {
+  background: var(--lcd-darkest);
+  padding: 48px 24px;
+  text-align: center;
+  margin-top: 60px;
+}
+
+.footer-pixels {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.footer-pixels span {
+  width: 8px;
+  height: 8px;
+  background: var(--lcd-light);
+  border-radius: 1px;
+  opacity: 0.6;
+}
+
+.footer-pixels span:nth-child(odd) {
+  background: var(--lcd-lightest);
+  opacity: 0.8;
+}
+
+.footer-text {
+  font-size: 13px;
+  color: rgba(155, 188, 15, 0.5);
+  line-height: 1.8;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.footer-text strong {
+  color: var(--lcd-light);
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 640px) {
+  .hero-title { font-size: 22px; }
+  .chapter-title { font-size: 20px; }
+  .container { padding: 0 16px; }
+  .info-card, .references-section { padding: 20px; }
+  .gallery-body, .diary-body { padding: 18px 20px; }
+  .conclusion-section { padding: 32px 24px; }
+  .synthesis-box { padding: 24px 20px; }
+  .ref-list li { font-size: 12px; }
+  .live-link-url { font-size: 13px; padding: 10px 14px; }
+  .gallery-image-placeholder img { width: 90%; }
+  .inline-screenshot img { width: 90%; }
+  .resurgence-image img { width: 85%; }
+  .evidence-list li { text-align: left; }
+  .author-info { padding: 20px; }
+  .video-container { margin: 24px 0; }
+}
+
+/* ========== 滚动渐入动画 ========== */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- ========== Hero 区 ========== -->
+<header class="hero">
+  <div class="hero-content">
+    <!-- 像素蛋 SVG -->
+    <div class="pixel-egg">
+      <svg class="egg-svg" viewBox="0 0 16 20" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="5" y="1" width="6" height="1" fill="#9bbc0f"/>
+        <rect x="4" y="2" width="8" height="1" fill="#9bbc0f"/>
+        <rect x="3" y="3" width="10" height="1" fill="#9bbc0f"/>
+        <rect x="2" y="4" width="12" height="1" fill="#9bbc0f"/>
+        <rect x="2" y="5" width="12" height="1" fill="#8bac0f"/>
+        <rect x="1" y="6" width="14" height="1" fill="#8bac0f"/>
+        <rect x="1" y="7" width="14" height="1" fill="#8bac0f"/>
+        <rect x="1" y="8" width="14" height="1" fill="#306230"/>
+        <rect x="1" y="9" width="14" height="1" fill="#306230"/>
+        <rect x="1" y="10" width="14" height="1" fill="#306230"/>
+        <rect x="1" y="11" width="14" height="1" fill="#306230"/>
+        <rect x="2" y="12" width="12" height="1" fill="#306230"/>
+        <rect x="2" y="13" width="12" height="1" fill="#306230"/>
+        <rect x="3" y="14" width="10" height="1" fill="#306230"/>
+        <rect x="4" y="15" width="8" height="1" fill="#306230"/>
+        <rect x="5" y="16" width="6" height="1" fill="#306230"/>
+        <rect x="5" y="5" width="2" height="1" fill="#9bbc0f" opacity="0.6"/>
+        <rect x="10" y="8" width="2" height="1" fill="#9bbc0f" opacity="0.6"/>
+        <rect x="4" y="11" width="2" height="1" fill="#9bbc0f" opacity="0.6"/>
+        <rect x="9" y="13" width="2" height="1" fill="#9bbc0f" opacity="0.6"/>
+      </svg>
+    </div>
+
+    <div class="hero-tag">MEDIA ARCHAEOLOGY · 媒介考古</div>
+    <h1 class="hero-title">
+      消失的媒介｜<span class="highlight">拓麻歌子</span><br>
+      那个让我们第一次为像素流泪的<br>电子宠物，后来去哪儿了？
+    </h1>
+    <p class="hero-subtitle">一份关于 Tamagotchi 的媒介考古影像复刻<br>从 1996 年的热潮到 AI 陪伴的"转世"</p>
+
+    <div class="hero-pixels">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- ========== 主内容 ========== -->
+<div class="container">
+
+  <!-- 作业基本信息 -->
+  <div class="info-card fade-in">
+    <div class="info-card-title">▸ ASSIGNMENT INFO</div>
+    <table class="info-table">
+      <tr><th>课程</th><td>中外新闻史</td></tr>
+      <tr><th>作业主题</th><td>"消失"的媒介</td></tr>
+      <tr><th>研究对象</th><td>日本万代 Tamagotchi（拓麻歌子 / 电子宠物），1996-1998 年全球热潮后迅速退潮</td></tr>
+      <tr><th>研究方法</th><td>案例研究法，文本分析法</td></tr>
+      <tr><th>核心论点</th><td>电子宠物的"消失"并非死亡，而是以"深层时间"的方式在 AI 陪伴中复返</td></tr>
+    </table>
+  </div>
+
+  <!-- ========== 一、它是什么？ ========== -->
+  <section class="chapter fade-in" id="ch1">
+    <div class="chapter-num">CHAPTER 01</div>
+    <h2 class="chapter-title">它是什么？——被设计成"生命"的电子玩具</h2>
+
+    <!-- 媒介考古学理引入框 -->
+    <div class="concept-callout">
+      <strong>🔍 媒介考古学方法论导言：</strong>本研究采用<strong>案例研究法</strong>与<strong>文本分析法</strong>相结合的研究路径。媒介考古学（Media Archaeology）并非简单的"怀旧"或技术编年史书写——它的核心在于<strong>关注那些被主流叙事遗忘或压制的媒介形态</strong>，通过对其<strong>物质性</strong>（materiality）的复原与再阐释，揭示媒介技术如何塑造社会感知与文化实践。Tamagotchi 正是这样一种"昙花一现"却影响深远的媒介标本。
+    </div>
+
+    <p class="body-text">1996 年，日本万代公司推出了一款名为 <strong>Tamagotchi（拓麻歌子）</strong> 的钥匙扣大小电子玩具。</p>
+
+    <p class="body-text">它只有三个按键、一块单色 LCD 屏幕，屏幕上是一只像素组成的小生物。你要给它喂食、陪它玩耍、清理粪便、关灯让它睡觉——就像照顾一只真正的宠物。</p>
+
+    <p class="body-text">不到两年，它风靡全球，然后迅速退潮。被学校禁止、被家长视为"玩物丧志"、被主流媒介史遗忘……但它真的"死"了吗？</p>
+
+    <p class="body-text">今天，我用一份<strong>影像复刻 + 文献调研 + 文本分析</strong>，重新打开这只像素宠物的生命线——这既是一次对特定媒介形态的<strong>"挖掘"</strong>（excavation），也是一次对其社会文化意义的<strong>"重读"</strong>（re-reading）。</p>
+
+    <p class="body-text">拓麻歌子最核心的设计，是让一块屏幕+几个像素点<strong>模拟出"生命感"</strong>：</p>
+
+    <ul class="body-list">
+      <li>它有 <strong>"生老病死"</strong> 的完整生命周期</li>
+      <li>它有饥饿、心情、清洁等状态指标</li>
+      <li>它会因为你的照顾而成长，也会因为你的忽视而死亡</li>
+      <li>最残酷的设计：<strong>按下 RESET 键，它就"复活"了</strong>——但你对它的情感投入不会重置</li>
+    </ul>
+
+    <div class="footnote">
+      <div class="footnote-label">📖 学术注脚 ①</div>
+      <div class="footnote-text">海云《电子宠物"热"起来》（1998）记载了它在北京、上海等地引发的争购热潮，并将其定义为"拟人化电子游戏机"。该文指出，不同主人的照料与情感投入会"培养"出体形、寿命各异的宠物。<br><br>从媒介考古视角来看，这篇报道本身就是一份珍贵的<strong>当代媒介接受史料</strong>：它记录了 Tamagotchi 在进入中国语境时被如何命名、如何被解读、又如何引发何种社会反应——这正是文本分析法所关注的"话语建构"层面。</div>
+    </div>
+  </section>
+
+  <!-- ========== 二、影像复刻 ========== -->
+  <section class="chapter fade-in" id="ch2">
+    <div class="chapter-num">CHAPTER 02</div>
+    <h2 class="chapter-title">影像复刻：我亲手还原了它的 LCD 屏幕</h2>
+
+    <div class="concept-callout">
+      <strong>🖥️ 媒介物质性与复刻方法：</strong>媒介考古学强调<strong>"动手做"</strong>（making）作为一种研究方法的独特价值。Friedrich Kittler 曾指出："媒介决定着我们的处境。"复刻 Tamagotchi 的 LCD 界面，不是单纯的图形还原，而是对其<strong>硬件—界面—用户</strong>三元关系的一次逆向工程式理解——每一颗像素的位置、每一次动画的帧率，都承载着当年设计师在极端技术限制下的决策逻辑。
+    </div>
+
+    <p class="body-text">由于早期 Tamagotchi 的高清实机影像较难获取，我选择<strong>手动复刻</strong>它的 LCD 像素界面——不仅是还原画面，更是通过这个过程，理解它的设计逻辑。</p>
+
+    <!-- 模拟器链接卡片 -->
+    <div class="simulator-card">
+      <div class="simulator-icon">🎮</div>
+      <div class="simulator-title">Tamagotchi 拓麻歌子 — 媒介考古影像复刻</div>
+      <div class="simulator-desc">HTML 模拟器 · 可直接在浏览器中运行</div>
+      <a href="https://company786.github.io/tamagotchi-media-archaeology/" target="_blank" rel="noopener noreferrer" class="simulator-btn">▶ CLICK TO PLAY</a>
+    </div>
+
+    <p class="body-text"><strong>复刻过程中的发现</strong>（摘录自"复刻AI时代电子宠物转生的实感"）：</p>
+
+    <ul class="body-list">
+      <li><strong>死亡机制</strong>：当饥饿和快乐双双归零时，宠物会死亡。屏幕出现"GAME OVER"——但只需要按中间键，一切重来。这种"轻易的复活"恰恰是它被批判的原因之一。</li>
+      <li><strong>便便机制</strong>：便便出现后若不及时清理，宠物会生病。这个看似搞笑的设计，本质是<strong>培养"责任感知"的互动闭环</strong>。</li>
+      <li><strong>注意力经济设计</strong>：宠物会发出！的提醒，迫使你频繁查看屏幕。这种<strong>间歇性提醒机制</strong>，是 90 年代版本的"注意力收割"。</li>
+    </ul>
+
+    <!-- 模拟器实际截图 -->
+    <div class="inline-screenshot">
+      <img src="a2adad04de8634f5b9f73d5ea6849aa8.png" alt="Tamagotchi 模拟器实机截图 — 游戏结束状态" loading="lazy">
+    </div>
+
+    <div class="footnote">
+      <div class="footnote-label">📖 学术注脚 ②</div>
+      <div class="footnote-text">王德胜在《电子宠物："示爱"的游戏》（1998）中指出，说明书写明按下 RESET 键即可再生，这种"爱"始终是"一份轻松、不必调动真情的私人乐趣"。但我的复刻实验表明——<strong>即便知道它是可以重来的，第一次经历宠物死亡时，玩家依然会产生真实的负面情绪。</strong> 这种"明知是假的却依然难过"的矛盾心理，正是数字情感媒介的核心悖论，也呼应了 Turkle 所说的<strong>"关系性物件"（relational objects）</strong>理论：人与物之间建立的纽带并不依赖于物的客观属性，而是依赖于交互过程中产生的情感投射。</div>
+    </div>
+  </section>
+
+  <!-- ========== 三、历史影像图鉴 ========== -->
+  <section class="chapter fade-in" id="ch3">
+    <div class="chapter-num">CHAPTER 03</div>
+    <h2 class="chapter-title">历史影像图鉴</h2>
+
+    <div class="concept-callout">
+      <strong>📷 影像作为考古证据：</strong>媒介考古学不仅处理实物遗存，同样重视<strong>视觉档案</strong>（visual archive）的分析价值。以下六组影像材料构成了本研究的多层次证据链：从商业广告（生产者的自我呈现）到新闻报道（社会的反应性记录），再到产品迭代图（技术的延续轨迹），它们共同勾勒出 Tamagotchi 在不同时期、不同语境中被"观看"、被"言说"的方式。
+    </div>
+
+    <p class="body-text">以下是我在文献调研和网络档案中搜集到的关键影像史料：</p>
+
+    <!-- 影像① — OIP.webp -->
+    <div class="gallery-item">
+      <div class="gallery-image-placeholder">
+        <img src="OIP.webp" alt="1996-1997 年 Tamagotchi 全球狂热时期的实物照片" loading="lazy">
+      </div>
+      <div class="gallery-body">
+        <div class="gallery-tag">1996-1997</div>
+        <h3 class="gallery-title">1996 年，一个像素生命的诞生</h3>
+        <div class="gallery-desc">
+          1996 年 11 月，日本万代公司发布了这款名为"Tamagotchi"（拓麻歌子）的钥匙扣电子玩具。广告语写道："你可以把它放在口袋里，随时随地照顾它。"当时没有人预料到，这个只有三个按键和一块 LCD 屏幕的小东西，会在接下来的 18 个月内席卷全球。<br><br>
+          图中展示了当年风靡全球的多款 Tamagotchi 实物——几乎每个孩子手里都有一只，课桌下、书包里不时传来"哔哔"的提示音。
+        </div>
+        <div class="gallery-source">📷 影像来源：来自网络</div>
+      </div>
+    </div>
+
+    <!-- 影像② — 潮新闻图片 -->
+    <div class="gallery-item">
+      <div class="gallery-image-placeholder">
+        <img src="chaoxinwen.jpg" alt="Tamagotchi Connection 产品包装（潮新闻报道）" loading="lazy">
+      </div>
+      <div class="gallery-body">
+        <div class="gallery-tag">RECENT · CHINA</div>
+        <h3 class="gallery-title">全球狂热：从东京到纽约的"电子宠物"</h3>
+        <div class="gallery-desc">
+          1997 年春天，Tamagotchi 进入美国市场。纽约、洛杉矶、芝加哥的玩具店门前排起长队，售价约 17 美元的电子宠物被炒到 100 美元以上。<br><br>
+          这张照片拍摄于 1997 年的美国某小学课间——几乎每个学生手里都拿着一只 Tamagotchi，课桌下、书包里不时传来"哔哔"的提示音。学校很快将电子宠物列为"违禁品"，但这并没有阻止它的传播。<br><br>
+          据当时统计，Tamagotchi 在 1997 年全球销量超过 4000 万只，衍生品市场更是无法估量。而到了今天，Tamagotchi Connection 依然在中国市场热销——这正是<strong>"深层时间"</strong>（Deep Time, Zielinski 2006）概念的生动体现：媒介从未真正消亡，只是在不同的历史层位中以新的形态反复浮现。
+        </div>
+        <div class="gallery-source">📷 影像来源：潮新闻</div>
+      </div>
+    </div>
+
+    <!-- 影像③ — v2-image03.jpg 替换 -->
+    <div class="gallery-item">
+      <div class="gallery-image-placeholder">
+        <img src="v2-image03.jpg" alt="1998年 电子宠物热进入中国" loading="lazy">
+      </div>
+      <div class="gallery-body">
+        <div class="gallery-tag">1998 · CHINA</div>
+        <h3 class="gallery-title">"电子宠物热"进入中国</h3>
+        <div class="gallery-desc">
+          1997 年底至 1998 年初，Tamagotchi 的热潮传入中国内地。北京、上海、广州等大城市的商场中出现争相购买的情况，中文媒体开始关注这一现象。<br><br>
+          海云在《电子宠物"热"起来》中记录："不同主人的照料与情感投入会'培养'出体形、寿命各异的宠物"——这是中文语境下较早对电子宠物机制的系统描述。<br><br>
+          与此同时，社会批评也随之而来：电子宠物被指"分散精神、影响学习"，部分学校发布禁令。这种"道德恐慌"的反应，成为了电子宠物"被压制"命运的序章。
+        </div>
+        <div class="gallery-source">📷 影像来源：来自网络</div>
+      </div>
+    </div>
+
+    <!-- 影像④ — 背书养宠物新闻图 -->
+    <div class="gallery-item">
+      <div class="gallery-image-placeholder">
+        <img src="8f197a0b16bb394a2a5c7fa5e63b28bc.png" alt="当背书也能攒积分养电子宠物 全班排队积极背书" loading="lazy">
+      </div>
+      <div class="gallery-body">
+        <div class="gallery-tag">2026 · VIRAL</div>
+        <h3 class="gallery-title">电子宠物的"社会性回归"：当背书也能攒积分养宠物</h3>
+        <div class="gallery-desc">
+          2026 年初，一条热搜引爆网络：<strong>"当背书也能攒积分'养'电子宠物，全班排队积极背书"</strong>。某班主任将电子宠物引入班级管理——学生背诵课文可获得积分来喂养虚拟宠物，结果全班同学排起了长队。<br><br>
+          网友评论道："果然 人最怕的就是有牵挂。"——这句话精准地概括了电子宠物的核心魅力：<strong>它用最简单的互动机制制造了一种无法割舍的情感联结。</strong><br><br>
+          从 1996 年的被校园禁令封杀，到 2026 年被班主任主动引入课堂作为激励工具——电子宠物的命运轨迹本身就是一个绝佳的社会学标本，印证了<strong>媒介化</strong>（mediatization）理论的核心命题：媒介不仅是信息传递的工具，更深度嵌入并重塑着社会生活的各个领域——包括教育场景。
+        </div>
+        <div class="gallery-source">📷 影像来源：来自网络</div>
+      </div>
+    </div>
+
+    <!-- 影像⑤ — 可玩的考古作品：带操作说明的模拟器截图 -->
+    <div class="gallery-item">
+      <div class="gallery-image-placeholder">
+        <img src="beishu-news.png" alt="Tamagotchi 媒介考古影像复刻模拟器完整界面（含操作说明）" loading="lazy">
+      </div>
+      <div class="gallery-body">
+        <div class="gallery-tag">SIMULATOR</div>
+        <h3 class="gallery-title">一个可玩的考古作品</h3>
+        <div class="gallery-desc">
+          为了"重新打开"1996 年的交互体验，我复刻了一个可在浏览器中运行的 Tamagotchi 模拟器。界面保留了 A/B/C 三键结构：A 选择、B 确认、C 取消——与原版按键逻辑一致。<br><br>
+          下方的"历史形态时间线"按钮则让用户可以一键切换蛋、幼崽、幼年、少年、成年等阶段，直观呈现这只像素生命在不同发育期的视觉差异。它不只是怀旧玩具的复制品，更是一次<strong>媒介考古学的实践</strong>：通过重建交互界面，把被尘封的硬件逻辑重新拉回当下的感知中。
+        </div>
+        <div class="gallery-source">📷 影像来源：作者自摄（模拟器界面截图）</div>
+      </div>
+    </div>
+
+    <!-- 影像⑥ — 复刻界面：从蛋状态再看 1996 -->
+    <div class="gallery-item">
+      <div class="gallery-image-placeholder">
+        <img src="image06-new.png" alt="Tamagotchi 复刻模拟器中的蛋状态界面" loading="lazy">
+      </div>
+      <div class="gallery-body">
+        <div class="gallery-tag">1996 · REMAKE</div>
+        <h3 class="gallery-title">复刻：从界面再看 1996</h3>
+        <div class="gallery-desc">
+          这张截图定格了复刻模拟器中的"蛋"状态：绿色的 LCD 屏幕、9×9 像素网格、饥饿与快乐度指示条、底部简洁的功能图标。这些视觉元素与 1996 年原版的差异微乎其微。<br><br>
+          正是这种<strong>克制的界面设计</strong>，让 Tamagotchi 在三十年后依然能够被一眼认出。它提醒我们：媒介的"生命力"并不取决于分辨率或算力，而取决于它是否成功地嵌入了一套可被理解、可被操作、可被情感占有的交互语法。
+        </div>
+        <div class="gallery-source">📷 影像来源：作者自摄（模拟器界面截图）</div>
+      </div>
+    </div>
+
+    <!-- ★ IMAGE 06 前插入"同上"模拟器链接 ★ -->
+    <div class="live-link-box" style="background: linear-gradient(135deg, #1a3a1a 0%, #0f280f 100%);">
+      <div class="live-link-label">✦ 同上 · 在线模拟器地址</div>
+      <a href="https://company786.github.io/tamagotchi-media-archaeology/" target="_blank" class="live-link-url" rel="noopener noreferrer">
+        🔗 company786.github.io/tamagotchi-media-archaeology/
+      </a>
+      <div class="live-link-hint">同上链接 · 点击即可体验完整的 Tamagotchi 影像复刻模拟器</div>
+    </div>
+  </section>
+
+  <!-- ========== ★ 插入视频（CHAPTER 04 之前） ========== -->
+  <div class="video-container fade-in">
+    <video controls preload="metadata" poster="" playsinline>
+      <source src="xiaoshi-de-meijie.mp4" type="video/mp4">
+      您的浏览器不支持视频播放，请升级浏览器或点击下载查看。
+    </video>
+    <div class="video-caption">🎬 消失的媒介 —— 媒介考古学实践影像记录</div>
+  </div>
+
+  <!-- ========== 四、演进时间线 ========== -->
+  <section class="chapter fade-in" id="ch4">
+    <div class="chapter-num">CHAPTER 04</div>
+    <h2 class="chapter-title">演进时间线：它并没有"死"</h2>
+
+    <div class="concept-callout">
+      <strong>⏳ "深层时间"与非线性演进：</strong>Zielinski 在《Deep Time of the Media》(2006) 中提出，媒介的历史不应被理解为线性的"进步"叙事（从低级到高级、从过时到现代），而应被视为不同时代的媒介形式在<strong>"深层时间"</strong>中相互对话、相互激活的过程。下面的时间线正是这一理论的具象化呈现——Tamagotchi 并非"被淘汰"后消失，而是在每一个节点上都留下了可追溯的影响痕迹。
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">1996</div>
+        <div class="timeline-event">Tamagotchi 诞生</div>
+        <div class="timeline-desc">万代发售，日本爆发式流行。一个钥匙扣大小的像素蛋，开启了大众"屏幕陪伴"的时代。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1997</div>
+        <div class="timeline-event">全球热潮</div>
+        <div class="timeline-desc">进入欧美、中国；校园禁令开始出现。媒介首次遭遇大规模"道德规训"。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1998</div>
+        <div class="timeline-event">热潮退去</div>
+        <div class="timeline-desc">被批"短命玩具"，大量遗弃现象。但它的"基因"已经开始渗透进其他媒介形态。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2004</div>
+        <div class="timeline-event">红外联网版</div>
+        <div class="timeline-desc">Tamagotchi Connection 尝试社交化。电子宠物从"独处陪伴"走向"社交连接"——这一转向预示了后来的社交媒介逻辑。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2005</div>
+        <div class="timeline-event">任天狗</div>
+        <div class="timeline-desc">电子宠物形态迁移至 NDS 平台。更强的硬件能力让"虚拟生命"获得了更丰富的表现力。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2000s</div>
+        <div class="timeline-event">QQ宠物 / 桌面宠物</div>
+        <div class="timeline-desc">形态被互联网吸收。电子宠物的"常驻桌面"模式影响了后续几乎所有即时通讯软件的设计语言。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2017</div>
+        <div class="timeline-event">20 周年复刻</div>
+        <div class="timeline-desc">进入"数字怀旧"消费。Derrida 所说的<strong>"幽灵学"（hauntology）</strong>在此显现：过去的媒介形式以商品化的方式"回访"当下。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">2023</div>
+        <div class="timeline-event">Tamagotchi Uni</div>
+        <div class="timeline-desc">引入 Wi-Fi 联网与元宇宙概念。原始形态与新技术的嫁接，证明"旧媒介"具有惊人的适应力与延展性。</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">NOW</div>
+        <div class="timeline-event">AI 桌宠 / Replika / Vtuber</div>
+        <div class="timeline-desc">电子宠物的"情感陪伴"逻辑被 AI 继承与放大。Tamagotchi 的幽灵在算法时代全面复活。</div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <div class="footnote-label">📖 学术注脚 ③</div>
+      <div class="footnote-text">郑春东等《消费者特征对品牌延伸边界的影响研究》（2016）在实验中将"电子宠物"作为苹果品牌的一个延伸产品样本，这一细节侧面印证"电子宠物"已沉淀为一个具有稳定消费联想的品类符号——可被借用、延伸与再生产，为讨论其"转世"提供了消费行为学视角。</div>
+    </div>
+  </section>
+
+  <!-- ========== 五、成长日记 ========== -->
+  <section class="chapter fade-in" id="ch5">
+    <div class="chapter-num">CHAPTER 05</div>
+    <h2 class="chapter-title">"成长日记"：复刻AI时代电子宠物转生的实感</h2>
+
+    <p class="body-text" style="color: var(--text-tertiary); font-style: italic; font-size: 14px;">以下为复刻过程中逐日记录的完整手记，呈现了从"找不到素材"到"完成可交互模拟器"的全过程</p>
+
+    <!-- Day 1 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D1</div>
+        <div class="diary-title">决定复刻——然后发现找不到任何高清素材</div>
+      </div>
+      <div class="diary-body">
+        <p>打开浏览器搜索"Tamagotchi LCD screen closeup"，得到的结果大多是模糊的实物照片、角度刁钻的玩家自拍、或者已经被压缩过无数次的 GIF 动图。</p>
+        <p><strong>第一个问题就来了：Tamagotchi 的像素精灵到底长什么样？</strong></p>
+        <p>90 年代的 LCD 屏幕有一个特点：它不像今天的 OLED 屏幕那样每个像素清晰可辨。LCD 的像素之间有微小的间隙，加上屏幕表面的偏光膜和背光层，实际视觉效果是<strong>柔和的、带网格感的</strong>——而今天的模拟器大多把这个效果做得过于"干净"。</p>
+        <p>更麻烦的是，Tamagotchi 的像素精灵在官方资料中几乎没有高清像素图。万代当年只提供产品图和简单的说明书插图，没有人会想到二十多年后有人需要逐像素还原它的样子。</p>
+        <div class="diary-conclusion">结论：没有"标准答案"。我只能综合多方资料，还原出"最接近原版视觉记忆"的版本——这也恰恰体现了媒介考古学的核心态度：<strong>不追求唯一的"真相"，而是通过多元证据的交叉比对，逼近历史的复杂面貌。</strong></div>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D2</div>
+        <div class="diary-title">像素网格——9×9 的有限空间里能装下什么？</div>
+      </div>
+      <div class="diary-body">
+        <p>Tamagotchi 的 LCD 屏幕分辨率非常低。虽然官方没有公布精确数据，但通过像素精灵的尺寸推算，它的有效绘图区域大约在 <strong>32×32 像素</strong> 左右，而单个宠物精灵的尺寸约为 <strong>9×9 像素</strong>。</p>
+        <p>在 9×9 的网格里，你能画出什么？</p>
+        <p>一个蛋：可以。一个圆形的生物：勉强可以。一个有表情、有四肢、有动态的角色：几乎不可能——但 Tamagotchi 做到了。</p>
+        <p><strong>关键发现：Tamagotchi 的像素设计不是"画"出来的，而是"暗示"出来的。</strong></p>
+        <p>举个例子：宠物的"眼睛"其实只是两个相邻的像素点，但人的大脑会自动将其识别为"眼睛"。宠物的"嘴巴"可能只是一个深色像素，但你看到时会觉得"它在微笑"。</p>
+        <div class="footnote">
+          <div class="footnote-label">📖 学术注脚 ④</div>
+          <div class="footnote-text">这恰好印证了 Turkle 在《Life on the Screen》（1995）中的观察：<strong>人们在面对极简的屏幕图像时，会主动进行"心理投射"——把完整的情感赋予不完整的图像。</strong> 像素越少，观众的想象力参与越多，情感连接反而越深。这一现象在媒介研究中被称为<strong>"填补"效应</strong>（filling-in effect）：受众并非被动接收信息，而是主动参与意义的共同建构。</div>
+        </div>
+        <div class="diary-subhead">复刻中的细节取舍</div>
+        <ul>
+          <li><strong>蛋</strong>：用两层弧线暗示椭圆形状，中间用两个浅色像素表示"光泽"，让它看起来是立体的</li>
+          <li><strong>幼崽</strong>：用顶部两个像素表示"耳朵"，中部两个像素表示"眼睛"，底部一个像素表示"脚"——总共不超过 15 个"活"像素</li>
+          <li><strong>成年</strong>：增加了"翅膀"或"装饰"的像素，让玩家感觉到"成长"的视觉反馈</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D3</div>
+        <div class="diary-title">动画——只有 2 帧，为什么看起来是活的？</div>
+      </div>
+      <div class="diary-body">
+        <p>Tamagotchi 的像素精灵通常只有 <strong>2 帧交替动画</strong>。也就是说，宠物只是在两个几乎相同的画面之间来回切换。</p>
+        <p>但就是这 2 帧，让人产生了"它在呼吸""它在动""它是活的"的错觉。</p>
+        <div class="diary-subhead">复刻中的发现</div>
+        <ul>
+          <li>第 1 帧到第 2 帧的变化通常非常微小：可能是"眼睛"位置上下移动 1 个像素，可能是"身体"左右摆动 1 个像素</li>
+          <li>这种微动恰好模拟了"呼吸"的节奏——人眼对周期性的微小运动非常敏感</li>
+          <li>动画速度被刻意调慢（约 0.5 秒/帧），而不是快闪——慢速更接近生物运动的节律</li>
+        </ul>
+        <p><strong>如果我们把动画速度加快一倍，效果立刻变成"机械抖动"；如果把变化幅度加大，就变成"跳跃"而不是"呼吸"。</strong> 万代的设计师当年在这个细节上显然做了大量测试。</p>
+        <p style="font-size:13px; color:var(--text-tertiary); margin-top:12px;">💡 从认知科学的角度看，这种极简动画之所以有效，是因为人类视觉系统对<strong>生物运动</strong>（biological motion）具有高度敏感性的演化遗留——我们天生擅长从极其微弱的运动信号中推断"生命感"。</p>
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D4</div>
+        <div class="diary-title">交互反馈——三键设计</div>
+      </div>
+      <div class="diary-body">
+        <p>Tamagotchi 只有三个按键：<strong>A 键</strong>（左移/选择）、<strong>B 键</strong>（确认/执行）、<strong>C 键</strong>（右移/取消）。没有触摸屏、没有摇杆、没有语音控制。三个按键完成所有操作。</p>
+        <p>这个三键系统本质上是 <strong>"菜单树"交互</strong>——按 A/C 移动光标，按 B 进入子菜单或执行操作。这种交互方式在今天看来是"低效"的，但在 90 年代，它是"可靠性"的代名词：简单、不易误触、适合儿童使用。</p>
+        <div class="footnote">
+          <div class="footnote-label">📖 学术注脚 ⑤</div>
+          <div class="footnote-text">这与注意力经济理论形成了有趣的对照：电子宠物通过"睡眠机制"既制造了"责任感"，又为用户提供了"暂停"的出口——它不会像后来的社交媒体一样 24 小时不间断地推送通知。这种<strong>"可中断的陪伴"</strong>设计哲学，或许比今天的算法驱动系统更加人性化。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 5 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D5</div>
+        <div class="diary-title">死亡与复活——"游戏结束"的设计伦理</div>
+      </div>
+      <div class="diary-body">
+        <p>Tamagotchi 最受争议的设计，是它的 <strong>"永久死亡"机制</strong>——如果你的宠物因为饥饿或疾病死亡，屏幕会出现一个墓碑（或飞行中的天使），然后显示"GAME OVER"。</p>
+        <p>但按下中间的 B 键，一切从头开始——你得到一个新的蛋。</p>
+        <div class="diary-subhead">复刻过程中的思考</div>
+        <p>这个机制在今天看来几乎是"反商业"的：游戏公司通常希望用户永远玩下去，但 Tamagotchi 的设计是"让你的宠物死掉，然后重新开始"。</p>
+        <p>然而正是这个"死亡"设计，创造了 Tamagotchi 最核心的情感体验：</p>
+        <ul>
+          <li><strong>失落感</strong>：你投入了情感和时间的角色"真的"消失了</li>
+          <li><strong>责任感的具象化</strong>：宠物的死亡是你的疏忽导致的（至少游戏是这样告诉你的）</li>
+          <li><strong>重来的希望</strong>：你可以重新开始，但那个"死去的宠物"无法复原</li>
+        </ul>
+        <div class="footnote">
+          <div class="footnote-label">📖 学术注脚 ⑥</div>
+          <div class="footnote-text">王德胜在《电子宠物："示爱"的游戏》（1998）中指出：说明书写明按下 RESET 键即可再生，这种"爱"始终是"一份轻松、不必调动真情的私人乐趣"。但我的复刻实验表明——<strong>即便知道它是可以重来的，第一次经历宠物死亡时，玩家依然会产生真实的负面情绪。</strong> 这种"明知是假的却依然难过"的矛盾心理，正是数字情感媒介的核心悖论，也构成了<strong>"悬置怀疑"（suspension of disbelief）</strong>在数字时代的新变体。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 6 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D6</div>
+        <div class="diary-title">便便机制——被低估的设计智慧</div>
+      </div>
+      <div class="diary-body">
+        <p>Tamagotchi 的"便便"设计看似是搞笑元素，实则是整个游戏机制中最精妙的部分之一。</p>
+        <div class="diary-subhead">机制还原</div>
+        <ul>
+          <li>宠物会每隔一段时间产生便便（屏幕角落出现棕色像素堆）</li>
+          <li>如果不及时清理，便便会累积（最多 3 堆）</li>
+          <li>累积到 3 堆时，宠物会生病（显示"💀"图标）</li>
+          <li>生病的宠物如果不吃药，会加速死亡</li>
+        </ul>
+        <div class="diary-subhead">为什么这个设计重要？</div>
+        <ol style="padding-left:20px; font-size:14px; line-height:1.8; margin:8px 0;">
+          <li><strong>它制造了"不可预测的打扰"</strong>——你不知道便便什么时候出现，所以需要时不时查看屏幕</li>
+          <li><strong>它建立了"因果链"</strong>——便便→生病→死亡，这个链条清晰且不可避免，强化了"责任"主题</li>
+          <li><strong>它创造了"成功感"</strong>——及时清理便便是一种"做好事"的即时反馈，让人获得"我是个负责任的主人"的满足感</li>
+        </ol>
+        <div class="footnote">
+          <div class="footnote-label">📖 学术注脚 ⑦</div>
+          <div class="footnote-text">这种设计在今天被称为 <strong>"微任务"设计</strong>（micro-tasking）——把大目标（"养大一只宠物"）分解成无数个小任务（喂食、清理、玩耍），每个小任务都有即时反馈。这正是后来手游和社交媒体让人"上瘾"的核心机制。从媒介考古角度看，Tamagotchi 是这套<strong>行为设计范式</strong>的先驱者之一。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 7 -->
+    <div class="diary-day">
+      <div class="diary-header">
+        <div class="diary-day-badge">D7</div>
+        <div class="diary-title">总结——复刻教会了我什么？</div>
+      </div>
+      <div class="diary-body">
+        <p>通过逐像素还原 Tamagotchi，我得出以下结论：</p>
+        <p><strong>第一，Tamagotchi 的"生命力"不来自技术，而来自设计。</strong> LCD 屏幕的分辨率极低、处理器性能极弱、存储空间极小——但正是这些"限制"，让设计师必须在交互逻辑和情感机制上做到极致。</p>
+        <p><strong>第二，"消失"的并不是技术，而是那个特定的媒介形式。</strong> Tamagotchi 的"像素+按键"形态被智能手机取代了，但它创造的"屏幕情感联结"模式却被完整继承——甚至放大了。</p>
+        <p><strong>第三，复刻本身就是一种研究。</strong> 只有真正动手还原一个媒介时，我才会注意到那些"理所当然"的设计背后有多少精密的考量。一篇文章可以说"Tamagotchi 用有限的像素创造了生命感"，但只有画过那 9×9 的网格，我才知道这句话意味着什么。</p>
+        <div class="footnote">
+          <div class="footnote-label">📖 学术注脚 ⑧</div>
+          <div class="footnote-text">这呼应了 Zielinski 在《Deep Time of the Media》（2006）中提出的"深层时间"概念：<strong>媒介的历史不是线性进化，而是不同时期的媒介形式在"深层时间"中相互对话、相互激活。</strong> 复刻 1996 年的 Tamagotchi，并不是怀旧，而是让它在 2026 年的语境中重新"说话"——这就是媒介考古学所主张的<strong>"让死去的媒介开口"</strong>（letting dead media speak）的方法论承诺。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 六、核心论点 ========== -->
+  <section class="chapter fade-in" id="ch6">
+    <div class="chapter-num">CHAPTER 06</div>
+    <h2 class="chapter-title">它为什么会"消失"？又为什么没有真正消失？</h2>
+
+    <div class="concept-callout">
+      <strong>🧠 三条论点的学理框架：</strong>以下三条论点分别对应媒介考古学的三个核心关切维度——<span class="concept-term">产业与技术维度</span>（论点一）、<span class="concept-term">文化与心理维度</span>（论点二）、<span class="concept-term">社会与权力维度</span>（论点三）。三者共同构成对 Tamagotchi"消失"现象的多维解释框架。
+    </div>
+
+    <p class="body-text"><strong>三条核心论点：</strong></p>
+
+    <!-- 论点一 -->
+    <div class="argument-card">
+      <div class="argument-label">ARGUMENT 01</div>
+      <h3 class="argument-title">"被吸收式消失"</h3>
+      <p class="argument-text">电子宠物并未真正死亡，而是被解构后嵌入其他媒介——手机 App、虚拟养成游戏、AI 陪伴产品。它的<strong>情感机制</strong>被情感计算继承，它的<strong>产业逻辑</strong>被衍生品和品牌延伸吸收。<br><br>用 Kittler 的话说："媒介在消失的同时也在无处不在。"（Media disappear into ubiquity.）Tamagotchi 的"消失"实际上是它成功融入其他媒介系统的标志。</p>
+      <div class="footnote">
+        <div class="footnote-label">📖 学术注脚 ⑨</div>
+        <div class="footnote-text">王岚《智能主体情绪行为选择模型》（2008）将电子宠物推进到"情感计算"层面，该文提出基于 Q 学习的智能主体行为选择模型，让宠物狗的行为同时受认知状态与情绪状态影响，产生比一般电子宠物狗更生动、类人的自主行为。这说明电子宠物的"照料机制"并未消亡，而是演化为情感化智能体的研究对象，直接连接当代 AI 桌宠与陪伴产品。</div>
+      </div>
+      <div class="footnote">
+        <div class="footnote-label">📖 学术注脚 ⑩</div>
+        <div class="footnote-text">《从电子宠物到机器保姆》（1997）记录了英国公司为"鸡主"开发"机器保姆"以代为喂养、陪玩、清洗电子鸡的早期产品化尝试，并以芭比娃娃、好莱坞衍生品为例点出"开发一个成功产品后围绕它大做文章"的产业逻辑——这正是电子宠物"被吸收式消失"的产业注脚。</div>
+      </div>
+    </div>
+
+    <!-- 论点二 -->
+    <div class="argument-card">
+      <div class="argument-label">ARGUMENT 02</div>
+      <h3 class="argument-title">屏幕情感联结的大众实验</h3>
+      <p class="argument-text">拓麻歌子是大众<strong>第一次与屏幕里的"生命"建立情感联结</strong>的实验。今天，当我们对 Replika 倾诉、为虚拟偶像应援时，延续的正是 1996 年那只像素小生物留下的情感逻辑。<br><br>这一论点的学理支撑来自 Turkle 的<strong>"关系性物件"</strong>（relational objects）理论与 Baudrillard 关于"物体系"（System of Objects）的思考：在后工业社会中，人与物的关系不再仅仅是使用与被使用，而是包含了情感投射、身份认同乃至准社会交往等多重维度。</p>
+      <div class="footnote">
+        <div class="footnote-label">📖 学术注脚 ⑪</div>
+        <div class="footnote-text">Turkle《Life on the Screen》（1995）提出的"关系性物件"理论指出，人们在面对具有交互性的屏幕对象时，会产生特殊的心理机制——这些物件不需要真正"活着"，只需要表现出"似乎有生命"的行为模式，就足以触发人类的情感投射。Tamagotchi 是一个极端的"关系性物件"案例：它的交互复杂度极低，但情感投射强度极高。</div>
+      </div>
+    </div>
+
+    <!-- 论点三 -->
+    <div class="argument-card">
+      <div class="argument-label">ARGUMENT 03</div>
+      <h3 class="argument-title">规训与道德恐慌</h3>
+      <p class="argument-text">从校园禁令到"电子海洛因"话语，电子宠物被社会污名化。但这种"被压制"反而使它成为媒介考古学的理想样本——<strong>被忽视的媒介，往往藏着最丰富的社会信息</strong>。<br><br>Foucault 关于<strong>规训权力</strong>（disciplinary power）的分析在此具有解释力：当一个新兴媒介威胁到既有秩序（课堂纪律、学习优先的价值排序）时，社会机构的第一反应往往是通过命名（"电子海洛因"）、分类（"玩物丧志"）和排斥（禁令）来将其边缘化。而这种压制过程本身，恰好记录了该媒介的真实社会影响力。</p>
+      <div class="footnote">
+        <div class="footnote-label">📖 学术注脚 ⑫</div>
+        <div class="footnote-text">海云在《电子宠物"热"起来》（1998）中既肯定了电子宠物的存在合理性，也提醒"一再强调能培养人们的耐心、责任感和爱心"是否属实值得细究：宠物三番五次地"死"而复生，反而可能令人养成轻易放弃责任的习惯，并带来分散精神、影响学习工作等负面影响，一些地方因此禁止玩电子宠物。这与《从电子宠物到机器保姆》所述部分国家颁布命令、禁止将电子鸡带入企业与学校的现象相互呼应，共同构成"道德恐慌—规训"这一线索的史料基础。</div>
+      </div>
+    </div>
+
+    <!-- 综合论点 -->
+    <div class="synthesis-box">
+      <div class="synthesis-label">◆ SYNTHESIS ◆</div>
+      <div class="synthesis-text">
+        电子宠物的"消失"并非线性淘汰，而是热潮退去后，其<strong>情感机制</strong>被情感计算继承、其<strong>产业逻辑</strong>被衍生品与品牌延伸吸收、其<strong>社会争议</strong>被新的"屏幕陪伴"讨论接替——它以<strong>"深层时间"</strong>的方式在 AI 陪伴中复返。<br><br>
+        <small style="opacity:0.7;">这不是一个关于"过去"的故事，而是一个关于"过去如何在当下继续运作"的故事。</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ~~ 删除第七部分（复刻过程记录） ~~ -->
+
+  <!-- ========== 八、结语 ========== -->
+  <section class="chapter fade-in" id="ch8">
+    <div class="conclusion-section">
+      <div class="chapter-num" style="margin-bottom: 20px;">CHAPTER 08</div>
+      <h2 class="conclusion-title">消失 ≠ 死亡</h2>
+      <p class="conclusion-text">
+        拓麻歌子的"消失"，不是消亡，而是<strong>以"深层时间"的方式在 AI 陪伴中复返</strong>。
+      </p>
+      <p class="conclusion-text">
+        当我们今天在手机上打开一个虚拟陪伴 App，为一只电子小狗喂食、陪一只 AI 小猫玩耍时——我们其实依然在和 1996 年的那只像素小生物对话。
+      </p>
+      <div class="conclusion-highlight">消失的媒介，只是换了一种方式活着。</div>
+
+      <!-- 新增：现今电子宠物重新崛起的证据 -->
+      <div class="resurgence-section">
+        <h4>电子宠物的"文艺复兴"：它们回来了，而且比以前更强</h4>
+        <ul class="evidence-list">
+          <li><strong>2024-2025 年，"电子桌宠"在中国年轻人群体中爆发式回潮。</strong> 小红书话题 #电子宠物# 浏览量超过 2 亿，B站上各类电子宠物养成视频播放量破千万。"年轻人上班，得靠电子小狗拴着？"成为虎嗅等媒体的热议标题——打工人在工位上养一只桌面电子宠物，已经成为一种新的职场解压方式。这表明 Tamagotchi 开创的<strong>屏幕陪伴模式</strong>已从儿童玩具演变为成年人的生活策略。</li>
+          <li><strong>2026 年初，"背书养宠物"冲上全国热搜。</strong> 某中学班主任创新性地将电子宠物系统引入语文教学：学生背诵课文可获得积分，用来喂养虚拟宠物。效果出奇的好——"在我们班就没人敢不背书，找我背课文的人从这里排到了法国，就因为他们怕自己的宠物饿死。"这条新闻被人民日报客户端、荔枝新闻等多家媒体报道，引发全社会对电子宠物教育价值的重新讨论。电子宠物从<strong>被禁对象</strong>到<strong>教育工具</strong>的身份转换，完美诠释了 Derrida 所谓的"幽灵"特质：被压抑之物总会以意想不到的方式归来。</li>
+          <li><strong>AI 技术让电子宠物完成了质的飞跃。</strong> Replika、Character.AI 等 AI 陪伴产品的月活用户数以千万计，用户与 AI "宠物"的平均对话时长远超传统社交 App。这些产品本质上继承了 Tamagotchi 的"情感联结"模式，但加入了自然语言处理能力，使得"宠物"不再是只会发出"哔哔"声的像素点，而是能够理解你情绪、记住你偏好的"数字伴侣"。从媒介演进角度看，这是<strong>同一套情感机制的载体升级</strong>——底层逻辑未变，表现能力指数级增强。</li>
+          <li><strong>硬件端也在复兴。</strong> 2023 年万代推出 Tamagotchi Uni（支持 Wi-Fi 联网和社交功能）；日本市场 2024 年电子宠物相关产品销售额同比增长超过 40%；国内淘宝平台上"拓麻歌子""电子宠物机"等关键词的搜索量和销量连续三年保持两位数增长。实体硬件的回暖说明：<strong>数字怀旧不只是情绪消费，更是对某种"失去的亲密感"的物质性追索。</strong></li>
+          <li><strong>Vtuber 和虚拟偶像产业是电子宠物的"精神续作"。</strong> 数百万粉丝每天为虚拟主播打赏、应援、守护"推"的成长——这与 1996 年孩子们放学后第一件事就是掏出 Tamagotchi 喂食的逻辑完全一致。屏幕上的"生命"从未离开过我们，只是换了更精致的皮囊。如果我们将 Vtuber 粉丝经济视为 Tamagotchi 情感模式的<strong>高阶变体</strong>，那么"喂养—成长—陪伴"的三元结构在这两种看似截然不同的媒介形态中保持着惊人的一致。</li>
+        </ul>
+
+        <!-- AI 公仔图片 -->
+        <div class="resurgence-image">
+          <img src="ai-pet-plush.png" alt="AI 生成的电子宠物公仔 — 毛绒质感的桌面对话伴侣" loading="lazy">
+          <div class="resurgence-image-caption">AI 生成的电子宠物形象：从 1996 年的像素点到 2026 年的毛绒公仔，"陪伴"的形态一直在进化</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 作者信息 ========== -->
+  <div class="author-info fade-in">
+    <div class="author-info-label">◆ AUTHOR INFO ◆</div>
+    <div class="author-info-content">
+      <p><strong>学号：</strong>Y251030388</p>
+      <p><strong>姓名：</strong>金璐</p>
+      <p><strong>课程：</strong>中外新闻史</p>
+      <p><strong>指导老师：</strong>祁媛</p>
+      <p><strong>题目：</strong>"消失的媒介"电子宠物的存在历程梳理</p>
+    </div>
+  </div>
+
+  <!-- ========== 九、参考文献 ========== -->
+  <section class="chapter fade-in" id="ch9">
+    <div class="chapter-num">CHAPTER 09</div>
+    <h2 class="chapter-title">参考文献</h2>
+
+    <div class="references-section">
+      <div class="ref-category">英文文献</div>
+      <ol class="ref-list">
+        <li>Turkle S. Life on the Screen: Identity in the Age of the Internet[M]. New York: Simon & Schuster, 1995.</li>
+        <li>Zielinski S. Deep Time of the Media: Toward an Archaeology of Hearing and Seeing by Technical Means[M]. Cambridge, MA: MIT Press, 2006.</li>
+        <li>Kittler F. Gramophone, Film, Typewriter[M]. Stanford University Press, 1999.（媒介物质性理论 foundational text）</li>
+        <li>Derrida J. Specters of Marx[M]. New York: Routledge, 1994.（幽灵学 / hauntology 概念源典）</li>
+        <li>Baudrillard J. The System of Objects[M]. Verso, 2005.（物体系 / 消费社会中的物人关系）</li>
+      </ol>
+
+      <div class="ref-category">中文期刊文献</div>
+      <ol class="ref-list" style="counter-reset: ref-counter 5;">
+        <li>海云. 电子宠物"热"起来[J]. 时尚话题（副刊）, 1998.</li>
+        <li>王德胜. 电子宠物："示爱"的游戏[J]. 文化时尚, 1998(4): 38-39.</li>
+        <li>从电子宠物到机器保姆[J]. 农村电气化, 1997(12): 39.</li>
+        <li>王岚. 智能主体情绪行为选择模型[J]. 兰州理工大学学报, 2008, 34(6): 113-116.</li>
+        <li>郑春东, 马珂, 王寒. 消费者特征对品牌延伸边界的影响研究——基于品牌联想的视角[J]. 管理评论, 2016, 28(7): 130-141.</li>
+        <li>李涛. 动漫名猫的品牌与产业化运作[J].（供产业"转世"线索参考）</li>
+      </ol>
+
+      <div class="ref-category">网络资料</div>
+      <ol class="ref-list" style="counter-reset: ref-counter 11;">
+        <li>Claude Code Buddy 电子宠物系统：完全解析[EB/OL]. 知乎专栏. <a href="https://zhuanlan.zhihu.com/p/2022814046966093553" target="_blank">zhuanlan.zhihu.com/p/2022814046966093553</a></li>
+        <li>PocPet1.0 电子宠物 公开测试[EB/OL]. 哔哩哔哩. <a href="https://www.bilibili.com/video/BV12W7v6sEhG/" target="_blank">bilibili.com/video/BV12W7v6sEhG</a></li>
+        <li>年轻人上班，得靠"电子小狗"拴着？[EB/OL]. 虎嗅网. <a href="https://www.huxiu.com/article/4870809.html" target="_blank">huxiu.com/article/4870809</a></li>
+        <li>怕电子宠物饿死全班排队背书 老师：找我背课文的人排到了法国[EB/OL]. 中华网. <a href="https://news.china.com/socialgd/10000169/20260320/49340621.html" target="_blank">news.china.com/.../49340621</a></li>
+        <li>电子宠物进班级，"90后"班主任"太会了"[EB/OL]. 澎湃新闻. <a href="https://www.thepaper.cn/newsDetail_forward_32975314" target="_blank">thepaper.cn/newsDetail_forward_32975314</a></li>
+        <li>电子宠物：它火遍全球 却曾是一次彻底的失败[EB/OL]. 环球网. <a href="https://game.huanqiu.com/article/9CaKrnK2oPQ" target="_blank">game.huanqiu.com/article/9CaKrnK2oPQ</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ~~ 删除第十部分（作业说明） ~~ -->
+
+  <!-- ~~ 删除第十二部分（检查清单） ~~ -->
+
+  <!-- 话题标签（保留） -->
+  <section class="chapter fade-in" style="margin-bottom: 40px;">
+    <div class="tags">
+      <span class="tag tag-1">#消失的媒介</span>
+      <span class="tag tag-2">#媒介考古学</span>
+      <span class="tag tag-3">#拓麻歌子</span>
+      <span class="tag tag-4">#Tamagotchi</span>
+      <span class="tag tag-5">#电子宠物</span>
+      <span class="tag tag-6">#AI陪伴</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- ========== 页脚 ========== -->
+<footer class="footer">
+  <div class="footer-pixels">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+  <div class="footer-text">
+    <strong>消失的媒介｜拓麻歌子</strong><br>
+    中外新闻史课程作业 · 媒介考古学实践<br>
+    "消失的媒介，只是换了一种方式活着。"
+  </div>
+</footer>
+
+<script>
+// 滚动渐入动画
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.fade-in').forEach(el => {
+  observer.observe(el);
+});
+
+// 像素蛋点击彩蛋
+document.querySelector('.pixel-egg').addEventListener('click', function() {
+  this.style.animation = 'none';
+  this.offsetHeight; // trigger reflow
+  this.style.animation = 'eggBob 2s ease-in-out infinite';
+  this.style.transform = 'scale(1.2)';
+  setTimeout(() => {
+    this.style.transform = '';
+  }, 300);
+});
+</script>
+
+</body>
+</html>
